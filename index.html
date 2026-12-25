@@ -210,6 +210,7 @@ textarea { display: block; min-height: 81px; resize: vertical; }
 <output class="handoff-feedback" id="handoff-feedback" aria-live="polite"></output>
 </details>
 <p class="detail-section" id="writers-room" hidden><a href="https://docs.google.com/document/d/1ugORBPocZ4Gs473arMk0WvP4fHh8AXHXP-Snc_71Xyg/edit" class="button" target="_blank" rel="noopener noreferrer">Open Writers’ Room</a> <span class="meta">Google Drive · invited readers</span></p>
+<p class="detail-section" id="costume-design" hidden><a href="https://drive.google.com/drive/folders/13CZV3USHe_sGHvtPnE3Lynm0USCBxvtQ" class="button" target="_blank" rel="noopener noreferrer">View the original costume design</a> <span class="meta">Google Drive</span></p>
 <section class="detail-section" id="progress-panel" aria-labelledby="progress-title"><h3 id="progress-title">Objectives</h3><ul id="benchmarks" class="benchmarks"></ul></section>
 <section aria-labelledby="notes-title"><h3 id="notes-title" class="notes-title">Leave a note</h3>
 <p id="note-prompt" class="dialog-copy"></p>
@@ -612,6 +613,7 @@ function openQuest(quest) {
   byId("locked-panel").hidden = !locked;
   byId("public-details").hidden = locked;
   byId("writers-room").hidden = quest.id !== "jar-jar";
+  byId("costume-design").hidden = quest.id !== "freaky-deaky-costume";
   feedback.textContent = "";
   if (locked) {
     byId("locked-invitation").textContent = lockedProjects[quest.id].invitation;
