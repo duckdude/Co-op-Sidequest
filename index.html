@@ -45,7 +45,9 @@ button:disabled { cursor: default; }
 .hero .wrap { padding: 27px 0 22px; }
 .eyebrow { color: var(--muted); font-size: .93rem; margin-bottom: 4px; }
 .hero h1 { color: var(--green); font-size: clamp(2.05rem, 7vw, 4rem); line-height: 1.05; font-weight: 400; text-wrap: balance; margin-bottom: 8px; }
-.hero p:last-child { color: var(--muted); max-width: 37em; }
+.hero-tagline { color: var(--muted); font-variant-caps: normal; }
+.tagline-name { display: inline-block; text-align: center; line-height: 1.1; }
+.tagline-correction { display: block; color: var(--green); font-style: italic; }
 main { padding-bottom: 25px; }
 .feature { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 12px; border: 1px solid var(--rule); border-left: 5px solid var(--green); padding: 11px 14px; margin-bottom: 19px; }
 .feature.urgent { border-left-color: var(--urgent); }
@@ -164,7 +166,7 @@ textarea { display: block; min-height: 81px; resize: vertical; }
 <section class="hero"><div class="wrap">
 <p class="eyebrow">Jacob’s project board</p>
 <h1><img class="hero-wordmark" src="./assets/side-quest-wordmark.png" width="2170" height="157" alt="Cooperative Side Quest"></h1>
-<p>See what Jacob’s working on. Drop in with a note, pitch an idea, or pick one small thing to try.</p>
+<p class="hero-tagline"><span class="tagline-name"><span class="tagline-correction">Jake</span><s aria-hidden="true">Michael's</s></span> Secret stuff</p>
 </div></section>
 <main class="wrap" id="board">
 <div id="featured"></div>
