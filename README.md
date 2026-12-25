@@ -5,7 +5,7 @@ The board shows the featured project and a short list of other cards. Filter by 
 ## Publish on GitHub Pages
 
 1. In a public repository with Issues enabled and `main` as its default branch, upload `index.html`, `.nojekyll`, `assets/`, `.github/workflows/pages.yml`, and `tools/build_progress.py` at their packaged paths.
-2. Under **Settings → Pages**, choose **GitHub Actions** as the source. Run **Publish Side Quest board** from the Actions tab when the site is ready to share. The workflow is manual.
+2. Under **Settings → Pages**, choose **GitHub Actions** as the source. Run **Publish Side Quest board** from the Actions tab for an initial deployment or a manual refresh. After setup, the workflow also deploys on site changes and labeled milestone updates.
 3. Open the deployed URL signed out and test one project and its note flow. The public repository and site are visible to visitors. Keep drafts, friend responses, and contact details in your private files or inbox.
 4. For a simple site with embedded benchmarks, you can skip the workflow and use **Deploy from a branch → main / (root)** with `index.html`, `.nojekyll`, and `assets/`.
 
@@ -13,7 +13,7 @@ The board shows the featured project and a short list of other cards. Filter by 
 
 Use GitHub Issues as the shared source for public benchmarks and add those same issues to your GitHub Project alongside your private work. The Project can stay private. The Pages workflow reads only explicitly labeled issues in the Pages repository and excludes locked projects before publishing. It publishes their titles and progress states, and never reads the private Project, inbox, or issue comments.
 
-Create a plain-language public issue title, then add `public-progress` and one `project:<id>` label, such as `project:jar-jar` or `project:exit-notes`. Project IDs match the `quests` list in `index.html`.
+Visitors can view the Pages site without signing in. In the public repository, signed-in GitHub users can open and comment on issues, while source and project edits require write access. Create a plain-language public issue title, then add `public-progress` and one `project:<id>` label, such as `project:jar-jar` or `project:exit-notes`. Project IDs match the `quests` list in `index.html`.
 
 | Issue state | Website |
 | --- | --- |
@@ -22,7 +22,7 @@ Create a plain-language public issue title, then add `public-progress` and one `
 | Closed as completed | Done |
 | Closed as not planned | Parked |
 
-Use issue labels and closure to update the website. Moving an item between Project columns alone does not change its issue labels. Once a project has public progress issues, they replace its example benchmarks on the website and appear in issue-number order. Create an issue for each benchmark you still want displayed. Removing `public-progress` removes that issue from the next snapshot. If a project has no labeled issues, the board uses its embedded benchmarks. The standalone HTML always uses the embedded benchmarks when opened from disk.
+Use the private project's synced Status columns to update the linked GitHub issue. The site reads the native issue status and also supports the in-progress label for older issues. Closing an issue as completed or not planned marks it Done or Parked. Once a project has public progress issues, they replace its example benchmarks on the website and appear in issue-number order. Create an issue for each benchmark you still want displayed. Removing `public-progress` removes that issue from the next snapshot. If a project has no labeled issues, the board uses its embedded benchmarks. The standalone HTML always uses the embedded benchmarks when opened from disk.
 
 To add project ideas without expanding the front page, keep an owner-only backlog in the private Project. Edit `quests` and `projectDetails` only when an idea is ready for friends to see. Add a first-person `why` string in `projectDetails` to introduce a project. Leave it out to hide the section. Locked cards get their visitor-facing message from `locked-projects` in `index.html`. Keep their full descriptions, notes, and benchmarks in private files or a private GitHub repository. The blur is decorative. The first five open-ended cards appear by default, in array order.
 
