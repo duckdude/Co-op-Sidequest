@@ -42,7 +42,7 @@ def progress_from_pages(pages, locked_projects):
             category = (issue.get("status") or {}).get("category")
             active = category == "started" or (category in (None, "backlog") and "in-progress" in labels)
             status = "doing" if active else "next"
-        progress.setdefault(project_labels[0], []).append([status, issue["title"]])
+        progress.setdefault(project_labels[0], []).append([status, issue["title"], issue["number"]])
     return progress
 
 
