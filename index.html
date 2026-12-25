@@ -93,6 +93,7 @@ footer { border-top: 1px solid var(--rule); padding: 10px 0 17px; color: var(--m
 .graveyard-list { list-style: none; margin: 0; padding: 0; }
 .graveyard-list li { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--rule); padding: 6px 0 6px 35px; gap: 7px; }
 .graveyard-list h3 { font-size: 1rem; font-weight: 400; }
+.expired-badge { display: inline-block; margin-inline-start: .55em; color: var(--urgent); font-size: .8em; }
 dialog { position: fixed; inset: 0 0 0 auto; width: min(595px, 100%); height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 22px; border: 0; border-left: 1px solid var(--rule); background: var(--paper); color: var(--ink); overflow: auto; overscroll-behavior: contain; }
 dialog::backdrop { background: #2526176b; }
 .dialog-top { display: flex; justify-content: space-between; gap: 9px; border-bottom: 1px solid var(--rule); padding-bottom: 9px; margin-bottom: 12px; }
@@ -235,6 +236,9 @@ textarea { display: block; min-height: 81px; resize: vertical; }
   }
 }
 </script>
+<script type="application/json" id="quest-deadlines">
+{"jar-jar":{"expiresOn":"2027-01-11","issue":4}}
+</script>
 <script>
 "use strict";
 // Leave the form URL blank to use the text-message flow. Setup is in the packaged README.
@@ -269,7 +273,7 @@ const quests = [
     task:"Name one thing a local bottle-recycling program would have to do to earn your trust.", result:"A quick reaction based on your experience with local recycling is enough." },
   { id:"humidity-moisturizer", icon:"💧", category:"Chemistry", title:"Humidity-Adaptive Moisturizer", minutes:10,
     task:"Tell me what you’d want a moisturizer to feel like when you go from muggy air into air conditioning.", result:"A sentence about how ordinary lotion behaves for you in those two settings is plenty." },
-  { id:"polylogue-watch-party", category:"Builds", title:"Polylogue Watch Party", buried:true }
+  { id:"polylogue-watch-party", category:"Tools", title:"Polylogue Watch Party", buried:true }
 ];
 const projectDetails = {
   "jar-jar": {
@@ -381,6 +385,7 @@ const actions = [
 ];
 const byId = id => document.getElementById(id);
 const lockedProjects = JSON.parse(byId("locked-projects").textContent);
+const questDeadlines = JSON.parse(byId("quest-deadlines").textContent);
 const isLocked = quest => Object.hasOwn(lockedProjects,quest.id);
 const dialog = byId("details");
 const message = byId("message");
@@ -390,14 +395,26 @@ const noteDrafts = new Map();
 let publishedProgress = {};
 const displayDate = new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
 const chicagoDate = new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"2-digit",day:"2-digit",timeZone:"America/Chicago"});
-const categories = ["All","Writing","Games","Builds","Research","Chemistry","Lagniappe"];
+const categories = ["All","Writing","Games","Builds","Research","Chemistry","Lagniappe","Tools"];
 const defaultLimit = 5;
 let category = "All";
 let expanded = false;
 let currentQuest;
 let activeAction;
 const visibleProgress = new Map();
-const buriedQuests = quests.filter(quest=>quest.buried);
+function chicagoDay() {
+  const parts = Object.fromEntries(chicagoDate.formatToParts(new Date()).map(part=>[part.type,part.value]));
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+function deadlineCompleted(quest) {
+  const deadline = questDeadlines[quest.id];
+  return Boolean(deadline && publishedProgress[quest.id]?.some(([status, , issue])=>status==="done" && issue===deadline.issue));
+}
+function isExpired(quest) {
+  const deadline = questDeadlines[quest.id];
+  return Boolean(deadline && chicagoDay() >= deadline.expiresOn && !deadlineCompleted(quest));
+}
+const isBuried = quest => quest.buried || isExpired(quest);
 const boardQuests = quests.filter(quest=>quest.id!==featuredId && !quest.buried);
 const graveyardRequest = {id:"graveyard",title:"Graveyard",buried:true};
 const titleOrder = new Intl.Collator("en");
@@ -413,7 +430,7 @@ function element(tag, className, content) {
   return node;
 }
 function questButton(quest) {
-  const label = quest.buried && !isLocked(quest) ? "Pitch a revival" : "View project";
+  const label = isBuried(quest) && !isLocked(quest) ? "Pitch a revival" : "View project";
   const button = element("button","button",label+" →");
   button.type = "button";
   button.setAttribute("aria-label",`${label}: ${quest.title}`);
@@ -422,14 +439,15 @@ function questButton(quest) {
 }
 function renderFeatured() {
   const quest = quests.find(item=>item.id===featuredId);
-  if (!quest || quest.buried) return;
+  byId("featured").replaceChildren();
+  if (!quest || isBuried(quest)) return;
   const panel = element("article","feature");
   const info = element("div");
   const when = quest.date ? new Date(quest.date+"T00:00:00Z") : null;
   const today = Object.fromEntries(chicagoDate.formatToParts(new Date()).map(part=>[part.type,part.value]));
   const days = when ? Math.round((when - Date.UTC(today.year,today.month-1,today.day))/86400000) : null;
   panel.classList.toggle("urgent",days !== null && days >= 0 && days <= 14);
-  const dateStatus = days === null ? "Featured quest" : days < 0 ? "Target date passed" : days === 0 ? "🔥 Target today" : days <= 14 ? "🔥 Coming up" : "Featured quest";
+  const dateStatus = deadlineCompleted(quest) ? "Completed" : days === null ? "Featured quest" : days < 0 ? "Target date passed" : days === 0 ? "🔥 Target today" : days <= 14 ? "🔥 Coming up" : "Featured quest";
   info.append(element("p","label",dateStatus),element("h2","",quest.title),element("p","",quest.description));
   if (when) {
     const deadline = element("p","deadline",quest.dateLabel+" · ");
@@ -488,10 +506,13 @@ function renderQuests() {
 }
 function renderGraveyard() {
   const list = byId("buried-projects");
+  const buriedQuests = quests.filter(isBuried);
   list.hidden = buriedQuests.length === 0;
   list.replaceChildren(...buriedQuests.map(quest=>{
     const row = element("li");
-    row.append(element("h3","",quest.title),questButton(quest));
+    const title = element("h3","",quest.title);
+    if (isExpired(quest)) title.append(element("span","expired-badge","Expired"));
+    row.append(title,questButton(quest));
     return row;
   }));
 }
@@ -534,7 +555,7 @@ function chooseAction(action) {
   const isNote = action.id === "Project note";
   const draft = noteDrafts.get(currentQuest.id);
   message.value = isNote ? draft?.message || "" : action.draft(currentQuest);
-  topic.value = isNote ? draft?.topic ?? (currentQuest.buried ? "Revival idea" : "") : "";
+  topic.value = isNote ? draft?.topic ?? (isBuried(currentQuest) ? "Revival idea" : "") : "";
   byId("topic-field").hidden = !isNote;
   const suggestion = byId("suggestion");
   suggestion.hidden = action.id !== "Try a quest";
@@ -567,6 +588,8 @@ async function loadProgress() {
       const valid = rows.filter(row=>Array.isArray(row) && Object.hasOwn(benchmarkLabels,row[0]) && typeof row[1] === "string" && row[1].trim());
       return valid.length ? [[quest.id,valid]] : [];
     }));
+    renderFeatured();
+    renderGraveyard();
     for (const [quest,container] of visibleProgress) renderProgressSummary(quest,container);
     if (currentQuest && currentQuest !== graveyardRequest && dialog.open && !isLocked(currentQuest)) renderBenchmarks(currentQuest);
   } catch {
@@ -577,7 +600,7 @@ function openQuest(quest) {
   currentQuest = quest;
   const locked = isLocked(quest);
   byId("dialog-title").textContent = quest.title;
-  byId("dialog-meta").textContent = quest.buried ? "Graveyard" : quest.category;
+  byId("dialog-meta").textContent = isExpired(quest) ? "Graveyard · Expired" : isBuried(quest) ? "Graveyard" : quest.category;
   byId("locked-panel").hidden = !locked;
   byId("public-details").hidden = locked;
   byId("writers-room").hidden = quest.id !== "jar-jar";
@@ -604,9 +627,10 @@ function fillPublicDetails(quest) {
   handoff.open = false;
   byId("handoff-text").textContent = detail?.handoff || "";
   byId("handoff-feedback").textContent = "";
-  byId("actions").hidden = Boolean(quest.buried);
-  byId("notes-title").textContent = quest.buried ? "Pitch a revival" : "Leave a note";
-  byId("note-prompt").textContent = quest.buried ?
+  const buried = isBuried(quest);
+  byId("actions").hidden = Boolean(buried);
+  byId("notes-title").textContent = buried ? "Pitch a revival" : "Leave a note";
+  byId("note-prompt").textContent = buried ?
     (isGeneralRevival ? "Name the shelved idea and tell me what would make you want to see it come back." :
       detail.revivalPrompt || "Tell me what still interests you, what you’d change, or how you’d want to help bring it back.") :
     detail.prompt || "Ideas, questions, and reactions about any part of this project are welcome.";
@@ -635,6 +659,7 @@ async function copyText(value, kind, status = feedback) {
 for (const item of categories) {
   const button = element("button","filter");
   const total = item==="All" ? boardQuests.length : boardQuests.filter(quest=>quest.category===item).length;
+  if (item === "Tools" && total === 0) continue;
   button.dataset.category = item;
   button.append(element("span","",item),element("span","facet-count",total));
   button.type = "button";
@@ -673,6 +698,17 @@ renderQuests();
 renderGraveyard();
 const linkedId = new URL(location.href).searchParams.get("quest");
 const linkedQuest = linkedId === graveyardRequest.id ? graveyardRequest : quests.find(quest=>quest.id===linkedId);
+let renderedDay = chicagoDay();
+function refreshDeadlineOnNewDay() {
+  const day = chicagoDay();
+  if (day === renderedDay) return;
+  renderedDay = day;
+  renderFeatured();
+  renderGraveyard();
+  loadProgress();
+}
+document.addEventListener("visibilitychange", refreshDeadlineOnNewDay);
+setInterval(refreshDeadlineOnNewDay, 30000);
 if (linkedQuest) openQuest(linkedQuest);
 loadProgress();
 </script>
