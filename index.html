@@ -180,7 +180,7 @@ textarea { display: block; min-height: 81px; resize: vertical; }
 <section class="graveyard" id="graveyard" aria-labelledby="graveyard-title">
 <div class="graveyard-header">
 <div class="graveyard-title"><span class="tombstone" aria-hidden="true"></span><div><h2 id="graveyard-title">Graveyard</h2><p id="graveyard-caption">Have a soft spot for an idea I shelved? Tell me what would make it worth another go.</p></div></div>
-<button class="button revival-button" id="revival-request" type="button"><img class="revival-card" src="./assets/monster-reborn-spin.gif" alt="" aria-hidden="true" width="32" height="36"> Pitch a revival ↗</button>
+<button class="button revival-button" id="revival-request" type="button"><img class="revival-card" src="./assets/monster-reborn-spin.gif" alt="" aria-hidden="true" width="32" height="36"> Revive?</button>
 </div>
 <ul class="graveyard-list" id="buried-projects" aria-label="Buried projects" hidden></ul>
 </section>
@@ -439,8 +439,9 @@ function element(tag, className, content) {
   return node;
 }
 function questButton(quest) {
-  const label = isBuried(quest) && !isLocked(quest) ? "Pitch a revival" : "View project";
-  const button = element("button","button",label+" →");
+  const canRevive = isBuried(quest) && !isLocked(quest);
+  const label = canRevive ? "Revive?" : "View project";
+  const button = element("button","button",canRevive ? label : label+" →");
   button.type = "button";
   button.setAttribute("aria-label",`${label}: ${quest.title}`);
   button.addEventListener("click",()=>openQuest(quest));
@@ -639,7 +640,7 @@ function fillPublicDetails(quest) {
   byId("handoff-feedback").textContent = "";
   const buried = isBuried(quest);
   byId("actions").hidden = Boolean(buried);
-  byId("notes-title").textContent = buried ? "Pitch a revival" : "Leave a note";
+  byId("notes-title").textContent = buried ? "Revive?" : "Leave a note";
   byId("note-prompt").textContent = buried ?
     (isGeneralRevival ? "Name the shelved idea and tell me what would make you want to see it come back." :
       detail.revivalPrompt || "Tell me what still interests you, what you’d change, or how you’d want to help bring it back.") :
