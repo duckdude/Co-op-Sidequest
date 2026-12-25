@@ -1,0 +1,48 @@
+name: Record expired quest deadlines
+
+on:
+  schedule:
+    - cron: '17 0 11-17 1 *'
+      timezone: America/Chicago
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: side-quest-expiry
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Label unfinished deadline issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          today=$(TZ=America/Chicago date +%F)
+          python3 - <<'PY' > deadlines.json
+          import json
+          import re
+          from pathlib import Path
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          pattern = r'<script type="application/json" id="quest-deadlines">\s*(.*?)\s*</script>'
+          deadlines = json.loads(re.search(pattern, html, re.DOTALL).group(1))
+          print(json.dumps(deadlines))
+          PY
+          changes=$(jq -r --arg today "$today" 'to_entries[] | select(.value.expiresOn <= $today) | [.key, .value.issue] | @tsv' deadlines.json)
+          while IFS=$'\t' read -r quest issue; do
+            [[ -n "$issue" ]] || continue
+            details=$(gh api "repos/$GITHUB_REPOSITORY/issues/$issue")
+            jq -e --arg label "project:$quest" 'any(.labels[]; .name == $label)' <<< "$details" >/dev/null
+            if jq -e '(.state == "closed" and .state_reason == "completed") or any(.labels[]; .name == "expired")' <<< "$details" >/dev/null; then
+              continue
+            fi
+            gh label create expired --repo "$GITHUB_REPOSITORY" --color 8B4513 --description "Quest deadline expired" --force
+            gh issue edit "$issue" --repo "$GITHUB_REPOSITORY" --add-label expired
+          done <<< "$changes"
