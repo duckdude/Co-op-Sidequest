@@ -53,4 +53,4 @@ The Jar Jar target is the suggested January 7, 2027 print-ready date. The featur
 
 ## Typeface
 
-The board serves its Cormorant Garamond font from `assets/quest-serif.woff`. The SIL Open Font License is included in `assets/FONT-LICENSE.txt`.
+The cream-and-olive board uses a rasterized Shrek title and the bundled Caprasimo typeface. The files are `assets/side-quest-wordmark.png`, `assets/caprasimo-latin.woff`, and `assets/CAPRASIMO-LICENSE.txt`. The spinning card is in the same folder. The earlier Cormorant Garamond font and its SIL Open Font License remain available for the previous theme.
