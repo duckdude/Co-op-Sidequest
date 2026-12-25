@@ -39,7 +39,9 @@ def progress_from_pages(pages, locked_projects):
         if issue["state"] == "closed":
             status = "parked" if issue.get("state_reason") == "not_planned" else "done"
         else:
-            status = "doing" if "in-progress" in labels else "next"
+            category = (issue.get("status") or {}).get("category")
+            active = category == "started" or (category in (None, "backlog") and "in-progress" in labels)
+            status = "doing" if active else "next"
         progress.setdefault(project_labels[0], []).append([status, issue["title"]])
     return progress
 
