@@ -1,0 +1,233 @@
+name: Import existing public milestones
+on:
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+concurrency:
+  group: import-public-milestones
+  cancel-in-progress: false
+
+jobs:
+  import:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - name: Import approved board milestones
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SEED: |
+            [
+              {
+                "project": "jar-jar",
+                "key": "jar-jar-1",
+                "status": "done",
+                "title": "Settle Tavin as the lead and define his rivalry with Vessa."
+              },
+              {
+                "project": "jar-jar",
+                "key": "jar-jar-2",
+                "status": "done",
+                "title": "Choose the Episode 1 opening and closing beats."
+              },
+              {
+                "project": "jar-jar",
+                "key": "jar-jar-3",
+                "status": "doing",
+                "title": "Outline the season and work the Free Lanes Accord into the political story."
+              },
+              {
+                "project": "jar-jar",
+                "key": "jar-jar-4",
+                "status": "next",
+                "title": "Draft and polish a copy to bring to FAN EXPO."
+              },
+              {
+                "project": "exit-notes",
+                "key": "exit-notes-1",
+                "status": "done",
+                "title": "Set the premise: reading and interpretation drive survival."
+              },
+              {
+                "project": "exit-notes",
+                "key": "exit-notes-2",
+                "status": "next",
+                "title": "Design one room around a complete clue-to-escape sequence."
+              },
+              {
+                "project": "exit-notes",
+                "key": "exit-notes-3",
+                "status": "next",
+                "title": "Build a playable version of that room and watch someone try it."
+              },
+              {
+                "project": "convergence",
+                "key": "convergence-1",
+                "status": "done",
+                "title": "Define the factory loop around energy conversion and concentration."
+              },
+              {
+                "project": "convergence",
+                "key": "convergence-2",
+                "status": "done",
+                "title": "Sketch Convergence Lab as a small first version."
+              },
+              {
+                "project": "convergence",
+                "key": "convergence-3",
+                "status": "next",
+                "title": "Build one playable setup that feeds a convergence target."
+              },
+              {
+                "project": "furby",
+                "key": "furby-1",
+                "status": "done",
+                "title": "Define the playable voice-instrument concept."
+              },
+              {
+                "project": "furby",
+                "key": "furby-2",
+                "status": "next",
+                "title": "Prototype one voice and a simple way to play it."
+              },
+              {
+                "project": "polylogue",
+                "key": "polylogue-1",
+                "status": "done",
+                "title": "Define the Common Lisp architecture, event history, and branching model."
+              },
+              {
+                "project": "polylogue",
+                "key": "polylogue-2",
+                "status": "next",
+                "title": "Build out the first Lisp-driven flow for inspecting, replaying, and saving state."
+              },
+              {
+                "project": "polylogue",
+                "key": "polylogue-3",
+                "status": "next",
+                "title": "Add local language-model voices once the core flow is in place."
+              },
+              {
+                "project": "neopia",
+                "key": "neopia-1",
+                "status": "done",
+                "title": "Outline the portable archive, document retrieval, and redaction model."
+              },
+              {
+                "project": "neopia",
+                "key": "neopia-2",
+                "status": "next",
+                "title": "Assemble one portable archive and test whether a visitor can find a record."
+              },
+              {
+                "project": "crt",
+                "key": "crt-1",
+                "status": "done",
+                "title": "Choose the CRT and reflection as the core design."
+              },
+              {
+                "project": "crt",
+                "key": "crt-2",
+                "status": "next",
+                "title": "Mock up a single floating effect and check the viewing angle."
+              },
+              {
+                "project": "corporate-worldbuilding",
+                "key": "corporate-worldbuilding-1",
+                "status": "done",
+                "title": "Collect prompts and develop the Free Lanes Accord idea."
+              },
+              {
+                "project": "corporate-worldbuilding",
+                "key": "corporate-worldbuilding-2",
+                "status": "next",
+                "title": "Decide which institutions and policies belong in particular stories."
+              },
+              {
+                "project": "can",
+                "key": "can-1",
+                "status": "done",
+                "title": "Capture sample data, establish a baseline, and store sessions and alerts."
+              },
+              {
+                "project": "can",
+                "key": "can-2",
+                "status": "next",
+                "title": "Compare sample alert wording with someone unfamiliar with the setup."
+              },
+              {
+                "project": "negative-space",
+                "key": "negative-space-1",
+                "status": "done",
+                "title": "Identify ActiMates as a reference."
+              },
+              {
+                "project": "negative-space",
+                "key": "negative-space-2",
+                "status": "next",
+                "title": "Design a small cue-and-response demonstration."
+              },
+              {
+                "project": "mushroom-enzyme",
+                "key": "mushroom-enzyme-1",
+                "status": "done",
+                "title": "Choose PET bottles as the focus and identify barriers to a local program."
+              },
+              {
+                "project": "mushroom-enzyme",
+                "key": "mushroom-enzyme-2",
+                "status": "next",
+                "title": "Review what existing research has demonstrated and how that compares with what a community program would need."
+              },
+              {
+                "project": "humidity-moisturizer",
+                "key": "humidity-moisturizer-1",
+                "status": "done",
+                "title": "Define the outdoor-to-indoor use case and what the product should feel like."
+              },
+              {
+                "project": "humidity-moisturizer",
+                "key": "humidity-moisturizer-2",
+                "status": "next",
+                "title": "Check whether an early prototype responds to humidity as intended."
+              },
+              {
+                "project": "polylogue-watch-party",
+                "key": "polylogue-watch-party-1",
+                "status": "done",
+                "title": "Outline timed model comments and a record of changing guesses."
+              },
+              {
+                "project": "polylogue-watch-party",
+                "key": "polylogue-watch-party-2",
+                "status": "parked",
+                "title": "Set aside the video watch-party concept."
+              }
+            ]
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          gh label create public-progress --repo "$repo" --color 2E6A58 --force
+          gh label create in-progress --repo "$repo" --color B57D12 --force
+          while IFS= read -r project; do
+            gh label create "project:$project" --repo "$repo" --color 7057FF --force
+          done < <(jq -r '.[].project' <<< "$SEED" | sort -u)
+          gh api --paginate --slurp "repos/$repo/issues?state=all&labels=public-progress&per_page=100" > existing.json
+          while IFS= read -r row; do
+            key=$(jq -r '.key' <<< "$row")
+            marker="<!-- side-quest:$key -->"
+            if jq -e --arg marker "$marker" 'flatten | any(.body // "" | contains($marker))' existing.json >/dev/null; then
+              continue
+            fi
+            status=$(jq -r '.status' <<< "$row")
+            labels='["public-progress"]'
+            if [ "$status" = doing ]; then labels='["public-progress","in-progress"]'; fi
+            issue=$(jq -c --arg marker "$marker" --argjson labels "$labels"               '{title,body:("Public milestone from the Cooperative Side Quest board.\n\n" + $marker),labels:($labels + ["project:" + .project])}' <<< "$row"               | gh api --method POST "repos/$repo/issues" --input - --jq .number)
+            if [ "$status" = done ] || [ "$status" = parked ]; then
+              reason=completed
+              if [ "$status" = parked ]; then reason=not_planned; fi
+              gh api --method PATCH "repos/$repo/issues/$issue" -f state=closed -f state_reason="$reason" --silent
+            fi
+          done < <(jq -c '.[]' <<< "$SEED")
