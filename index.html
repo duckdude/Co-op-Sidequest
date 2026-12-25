@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Small ways to help with Jacob’s creative and technical projects.">
+<title>Cooperative Side Quest</title>
+<!--
+Title typeface: Cormorant Garamond Bold (subset)
+Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+-->
+<style>
+@font-face {
+  font-family:"Quest Serif";
+  src:url("./assets/quest-serif.woff") format("woff");
+  font-weight:700;
+  font-display:swap;
+}
+:root {
+  color-scheme: dark;
+  --bg:#131018;
+  --panel:#1d1824;
+  --raised:#272030;
+  --line:#403347;
+  --ink:#fff3ef;
+  --muted:#c4b4c9;
+  --soft:#e3d3e2;
+  --peach:#ffb581;
+  --pink:#ff8cad;
+  --mint:#b9f4d9;
+  --mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+  --quest:"Quest Serif",Georgia,serif;
+}
+[hidden] { display:none!important; }
+* { box-sizing:border-box; }
+html { scroll-padding-top:12px; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+body:has(dialog[open]) { overflow:hidden; }
+a { color:inherit; }
+button,select { font:inherit; color:inherit; }
+button,a,select { touch-action:manipulation; }
+button { cursor:pointer; }
+button:disabled { cursor:default; }
+:where(button,a,textarea,input,select):focus-visible { outline:2px solid var(--mint); outline-offset:3px; }
+.wrap { width:min(1120px,calc(100% - 56px)); margin:auto; }
+.top { border-bottom:1px solid #392637; background:#18131b; }
+.top .wrap { min-height:59px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.brand { display:inline-flex; gap:10px; align-items:center; font-size:.87rem; font-weight:780; text-decoration:none; }
+.mark { display:grid; place-items:center; width:24px; height:24px; color:var(--pink); font-size:1.22rem; }
+.board-link { color:var(--muted); font:700 .72rem var(--mono); letter-spacing:.09em; text-transform:uppercase; text-decoration:none; }
+.board-link:hover { color:var(--peach); }
+.hero { isolation:isolate; position:relative; overflow:hidden; border-bottom:1px solid #603b50; background:
+  linear-gradient(90deg,#1b1224 12%,#251729cf 55%,#3b203b45 100%),
+  radial-gradient(ellipse at 87% 78%,#e36f77 0%,#9a4f79 30%,#492d53 57%,#241a33 83%);
+}
+.hero::after { content:""; position:absolute; z-index:-1; inset:0; pointer-events:none; background:
+  repeating-radial-gradient(ellipse at 98% 110%,transparent 0 23px,#ffd3aa30 24px 25px,transparent 26px 51px);
+  mask-image:linear-gradient(90deg,transparent 28%,#000 100%);
+}
+.hero .wrap { padding-block:37px 35px; }
+.eyebrow,.label,.meta,.filter-heading { font:700 .72rem/1.35 var(--mono); letter-spacing:.09em; text-transform:uppercase; }
+.eyebrow { margin:0 0 12px; color:var(--peach); }
+.hero h1 { width:fit-content; margin:0 0 13px; font:700 clamp(2.55rem,7.5vw,5.85rem)/.86 var(--quest); text-transform:uppercase; letter-spacing:-.037em; text-wrap:balance; text-shadow:0 3px 25px #170e23a0; }
+.hero h1 span { display:block; color:var(--peach); }
+.hero p:last-child { max-width:440px; margin:0; color:#f1dbe6; font-size:.93rem; }
+main { padding:26px 0 44px; }
+.feature { position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:18px; border:1px solid #514054; border-left:4px solid var(--mint); border-radius:10px; padding:17px 20px; background:linear-gradient(115deg,#262031,var(--panel) 64%); margin-bottom:21px; }
+.feature.urgent { border-color:#9e5261; border-left-color:var(--pink); background:linear-gradient(110deg,#422233,#261b29 70%); }
+.feature .label { margin:0 0 4px; color:var(--mint); }
+.feature.urgent .label,.feature.urgent .deadline { color:#ffc2c8; }
+.feature h2 { margin:0 0 4px; font-size:1.62rem; letter-spacing:-.037em; line-height:1.08; }
+.feature .deadline { margin:8px 0 0; color:var(--soft); font-size:.81rem; font-weight:650; }
+.feature p,.quest p { margin:0; color:var(--muted); }
+.feature p { font-size:.86rem; }
+.button { display:inline-flex; align-items:center; justify-content:center; min-height:41px; padding:7px 12px; border:1px solid #625069; border-radius:6px; color:var(--ink); background:#2a2231; font-size:.83rem; font-weight:750; text-decoration:none; }
+.button:hover { border-color:var(--pink); background:#392739; }
+.button.primary,.feature .button { color:#1c1522; border-color:var(--mint); background:var(--mint); }
+.button.primary:hover,.feature .button:hover { background:#d6ffec; }
+.feature.urgent .button { border-color:var(--peach); background:var(--peach); }
+.feature.urgent .button:hover { background:#ffd0ac; }
+.button[aria-disabled="true"],.button:disabled { opacity:.58; }
+.dashboard { display:grid; grid-template-columns:178px minmax(0,1fr); align-items:start; gap:16px; }
+.facets,.dashboard-body { min-width:0; background:var(--panel); border:1px solid var(--line); border-radius:10px; }
+.facets { padding:12px 9px 9px; }
+.filter-heading { margin:0 0 7px 8px; color:var(--muted); }
+.filters { display:grid; gap:3px; }
+.filter { display:flex; align-items:center; justify-content:space-between; gap:9px; width:100%; min-height:42px; padding:5px 9px; border:1px solid transparent; border-radius:6px; background:transparent; color:var(--muted); font-size:.85rem; text-align:left; }
+.filter:hover { background:#302437; color:var(--ink); }
+.filter[aria-pressed="true"] { background:#392639; color:#ffbfd3; border-color:#704957; font-weight:750; }
+.facet-count { min-width:1.38em; color:inherit; font:700 .72rem var(--mono); text-align:right; }
+.list-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; min-height:64px; padding:10px 15px; border-bottom:1px solid var(--line); }
+.list-heading h2 { font-size:1.17rem; letter-spacing:-.024em; line-height:1.08; margin:0; }
+.count { color:var(--muted); font-size:.76rem; margin:3px 0 0; }
+.sort-control { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:.76rem; }
+.sort-control select { min-height:37px; border:1px solid #5c4964; border-radius:5px; padding:4px 6px; background:#292132; font-size:.78rem; }
+.grid { display:grid; }
+.quest { display:grid; grid-template-columns:minmax(0,1fr) minmax(104px,132px) auto; align-items:center; gap:13px; padding:11px 15px; border-bottom:1px solid var(--line); min-width:0; }
+.quest:hover { background:#251d2b; }
+.quest-main { display:grid; grid-template-columns:35px minmax(0,1fr); gap:9px; align-items:center; min-width:0; }
+.icon { display:grid; place-items:center; background:#302438; border:1px solid #62465d; border-radius:6px; width:35px; height:35px; font-size:1rem; }
+.meta { color:var(--muted); font-size:.64rem; }
+.quest h3 { margin:0 0 3px; font-size:1rem; letter-spacing:-.014em; line-height:1.16; overflow-wrap:anywhere; }
+.progress-mini { display:grid; gap:3px; color:var(--muted); font:650 .66rem/1.25 var(--mono); }
+.progress-mini progress { width:100%; height:5px; border:0; border-radius:8px; background:#44354b; color:var(--mint); }
+.progress-mini progress::-webkit-progress-bar { background:#44354b; border-radius:8px; }
+.progress-mini progress::-webkit-progress-value { background:var(--mint); border-radius:8px; }
+.progress-mini progress::-moz-progress-bar { background:var(--mint); border-radius:8px; }
+.quest .button { min-height:37px; }
+.more { margin:8px 15px 10px; }
+footer { border-top:1px solid var(--line); padding:16px 0 24px; color:var(--muted); font-size:.8rem; }
+.dialog-top { display:flex; align-items:start; justify-content:space-between; gap:10px; margin:0 0 22px; padding-bottom:14px; border-bottom:1px solid #765064; }
+dialog { position:fixed; inset:0 0 0 auto; width:min(575px,calc(100% - 18px)); max-width:none; height:100%; height:100dvh; max-height:none; margin:0; overflow:auto; overscroll-behavior:contain; background:linear-gradient(160deg,#322234,transparent 280px),#1c1722; border:0; border-left:1px solid #79516a; color:var(--ink); padding:clamp(16px,4vw,29px); }
+dialog::backdrop { background:#100a16a8; }
+.dialog-top h2 { font:700 clamp(2rem,6vw,3.2rem)/.98 var(--quest); letter-spacing:-.017em; margin:0; color:#ffe0cc; }
+.dialog-meta { margin:8px 0 0; color:var(--peach); }
+.close { display:grid; place-items:center; width:43px; height:43px; background:#251b2b; border:1px solid #775c78; border-radius:6px; font-size:1.35rem; }
+.detail-section { border-bottom:1px solid var(--line); padding:0 0 15px; margin:0 0 17px; }
+.project-why {
+  padding:11px 13px;
+  border:1px solid #62415e;
+  border-left:3px solid var(--peach);
+  border-radius:6px;
+  background:#352438;
+}
+.project-why h3 { color:var(--peach); }
+.detail-section h3,.notes-title { margin:0 0 6px; font-size:.91rem; text-transform:uppercase; letter-spacing:.07em; }
+.dialog-copy { margin:0; color:var(--soft); font-size:.89rem; }
+.benchmarks { list-style:none; display:grid; gap:6px; padding:0; margin:10px 0 0; }
+.benchmarks li { position:relative; display:grid; grid-template-columns:80px minmax(0,1fr); align-items:baseline; gap:7px; color:var(--soft); background:#271e2d; border:1px solid #49374e; padding:7px 8px 7px 20px; border-radius:5px; font-size:.82rem; }
+.benchmarks li::before { content:""; position:absolute; left:8px; top:12px; width:5px; height:5px; border:1px solid var(--muted); transform:rotate(45deg); }
+.benchmarks li[data-state="done"]::before { background:var(--mint); border-color:var(--mint); }
+.benchmarks li[data-state="doing"]::before { background:var(--peach); border-color:var(--peach); }
+.benchmark-status { color:var(--muted); font-size:.73rem; font-weight:700; }
+.benchmark-status[data-state="done"] { color:var(--mint); }
+.benchmark-status[data-state="doing"] { color:var(--peach); }
+.dialog-actions,.utilities { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0; }
+.dialog-actions .button[aria-pressed="true"] { border-color:#b5718e; background:#44283e; color:#ffc6d9; }
+.field-label { display:block; color:var(--ink); font-size:.81rem; font-weight:730; margin:10px 0 4px; }
+.message { color:var(--muted); font-size:.78rem; margin:4px 0 7px; }
+textarea,.topic-input { display:block; width:100%; padding:8px 9px; border:1px solid #604e68; border-radius:6px; background:#19141f; color:var(--ink); font:inherit; font-size:.87rem; }
+textarea { min-height:79px; resize:vertical; }
+#feedback { display:block; color:var(--mint); font-size:.79rem; min-height:1.2em; }
+.skip { position:absolute; transform:translateY(-210%); padding:9px; background:var(--mint); color:#171522; z-index:2; }
+.skip:focus { transform:none; }
+@media (max-width:810px) {
+  .dashboard { grid-template-columns:141px minmax(0,1fr); gap:9px; }
+  .quest { grid-template-columns:minmax(0,1fr) minmax(79px,105px) auto; gap:8px; }
+}
+@media (max-width:610px) {
+  .wrap { width:calc(100% - 26px); }
+  .hero .wrap { padding-block:28px 26px; }
+  .hero h1 { font-size:clamp(2.12rem,9.1vw,3.45rem); }
+  .hero p:last-child { font-size:.84rem; }
+  main { padding-top:14px; }
+  .feature { padding:13px; gap:9px; margin-bottom:14px; }
+  .feature .button { padding-inline:8px; }
+  .feature h2 { font-size:1.32rem; }
+  .feature .deadline { font-size:.75rem; }
+  .dashboard { grid-template-columns:1fr; }
+  .facets { padding:7px; }
+  .filter-heading { margin:1px 0 4px 6px; }
+  .filters { display:flex; flex-wrap:wrap; }
+  .filter { min-height:38px; width:auto; padding-inline:6px; gap:5px; }
+  .quest { grid-template-columns:minmax(0,1fr) auto; padding-inline:10px; gap:5px 7px; }
+  .quest-main { grid-column:1; grid-row:1; }
+  .progress-mini { grid-column:1; grid-row:2; margin-left:44px; width:min(115px,calc(100% - 44px)); }
+  .quest .button { grid-column:2; grid-row:1 / span 2; padding-inline:7px; }
+  .list-heading { padding-inline:10px; }
+  dialog { width:100%; }
+}
+@media (max-width:355px) {
+  .feature { grid-template-columns:1fr; }
+  .feature-task { justify-self:start; }
+  .quest .button { max-width:68px; line-height:1.15; text-align:center; }
+}
+/* Locked cards use drawn placeholder lines. No hidden project text sits behind them. */
+.locked-card .icon { color:var(--peach); }
+.padlock { position:relative; display:inline-grid; place-items:center; width:1em; height:1em; }
+.padlock::before {
+  content:""; position:absolute; top:.02em; left:.22em; width:.56em; height:.57em;
+  border:.09em solid currentColor; border-radius:.31em .31em .08em .08em;
+}
+.padlock::after {
+  content:""; position:absolute; bottom:.05em; left:.08em; width:.84em; height:.56em;
+  border-radius:.09em; color:inherit;
+  background:radial-gradient(circle at 50% 44%,#3b243b 0 .075em,currentColor .08em);
+}
+.locked-status { color:var(--peach); font:700 .68rem/1.3 var(--mono); text-transform:uppercase; letter-spacing:.07em; }
+.locked-panel { padding:16px; border:1px solid #725066; border-radius:8px; background:#291d30; }
+.locked-illustration {
+  position:relative; display:grid; align-items:center; min-height:132px; padding:17px;
+  overflow:hidden; border:1px solid #50394f; border-radius:6px; background:#1c1623;
+}
+.redaction-lines { display:grid; gap:9px; opacity:.72; filter:blur(3px); }
+.redaction-lines span { width:88%; height:7px; border-radius:4px; background:#8a6f90; }
+.redaction-lines span:nth-child(2) { width:72%; }
+.redaction-lines span:nth-child(3) { width:81%; }
+.redaction-lines span:nth-child(4) { width:57%; }
+.lock-seal {
+  position:absolute; inset:50% auto auto 50%; transform:translate(-50%,-50%);
+  display:grid; place-items:center; width:65px; height:65px; border:1px solid #9a654f;
+  border-radius:12px; color:var(--peach); background:#392437;
+  box-shadow:0 3px 18px #140d1a;
+}
+.lock-seal .padlock { font-size:2rem; }
+.locked-panel h3 { margin:14px 0 4px; }
+.locked-panel .dialog-copy { margin-bottom:12px; }
+/* Original tombstone mark for shelved ideas. */
+.graveyard {
+  margin:17px 0 0;
+  border:1px solid #54445b;
+  border-radius:10px;
+  background:linear-gradient(110deg,#251e30,#1c1922 70%);
+}
+.graveyard-header { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:9px; padding:14px; }
+.graveyard-title { display:flex; align-items:center; gap:11px; }
+.graveyard-title h2 { margin:0; font-size:1.17rem; line-height:1.15; }
+.graveyard-title p { margin:4px 0 0; color:var(--muted); font-size:.8rem; }
+.graveyard .button { color:#f2d5f5; border-color:#805b88; }
+.tombstone {
+  position:relative; flex:none; display:grid; place-items:center;
+  width:35px; height:37px; margin:0 2px 2px 3px;
+  border:1px solid #b28cba; border-radius:17px 17px 3px 3px;
+  color:#fce1fd; background:linear-gradient(145deg,#624766,#372a42 70%);
+  box-shadow:inset 0 0 0 3px #49344d;
+}
+.tombstone::before { content:"✦"; font-family:Georgia,serif; font-size:1.03rem; }
+.tombstone::after {
+  content:""; position:absolute; left:-4px; right:-4px; bottom:-3px;
+  height:3px; border-radius:3px; background:#b28cba;
+}
+.graveyard-list { margin:0; padding:0; list-style:none; }
+.graveyard-list li { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 14px; border-top:1px solid var(--line); }
+.graveyard-list h3 { font-size:.91rem; margin:0; overflow-wrap:anywhere; }
+.graveyard-list .button { flex:none; }
+@media(max-width:460px) {
+  .graveyard-header { grid-template-columns:1fr; gap:11px; }
+  .graveyard-header .button { justify-self:start; margin-left:51px; }
+}
+/* Model context is available on the project card without adding technical copy to the board. */
+.model-handoff summary { cursor:pointer; color:var(--peach); font-size:.9rem; font-weight:750; }
+.model-handoff summary:focus-visible { outline:2px solid var(--mint); outline-offset:3px; }
+.handoff-text { margin:9px 0 11px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.handoff-feedback { display:block; color:var(--mint); font-size:.79rem; margin-top:5px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#board">Skip to quests</a>
+<header class="top" id="top"><div class="wrap">
+<a class="brand" href="#top"><span class="mark" aria-hidden="true">✦</span> Cooperative Side Quest</a>
+<a class="board-link" href="#board">Quest board ↓</a>
+</div></header>
+<section class="hero"><div class="wrap">
+<p class="eyebrow">Jacob’s project board</p>
+<h1>Cooperative <span>Side Quest</span></h1>
+<p>See what Jacob’s working on. Drop in with a note, pitch an idea, or pick one small thing to try.</p>
+</div></section>
+<main class="wrap" id="board">
+<div id="featured"></div>
+<section class="dashboard" aria-labelledby="other-heading">
+<div class="facets"><p class="filter-heading" id="filter-heading">Filter by interest</p><div class="filters" id="filters" role="group" aria-labelledby="filter-heading"></div></div>
+<div class="dashboard-body">
+<div class="list-heading"><div><h2 id="other-heading">Projects</h2><p id="count" class="count" role="status"></p></div>
+<label class="sort-control" for="sort">Sort by <select id="sort"><option value="board">Board order</option><option value="title">A–Z</option><option value="effort">Quickest task</option></select></label></div>
+<div id="quests" class="grid"></div>
+<button id="more" class="button more" type="button" aria-expanded="false" aria-controls="quests">More projects ↓</button>
+</div>
+</section>
+<section class="graveyard" id="graveyard" aria-labelledby="graveyard-title">
+<div class="graveyard-header">
+<div class="graveyard-title"><span class="tombstone" aria-hidden="true"></span><div><h2 id="graveyard-title">Graveyard</h2><p id="graveyard-caption">Have a soft spot for an idea I shelved? Tell me what would make it worth another go.</p></div></div>
+<button class="button" id="revival-request" type="button">Pitch a revival ↗</button>
+</div>
+<ul class="graveyard-list" id="buried-projects" aria-label="Buried projects" hidden></ul>
+</section>
+<noscript><p>Enable JavaScript to browse the quests and prepare a message to Jacob.</p></noscript>
+</main>
+<footer><div class="wrap">Drop in whenever you have something to add.</div></footer>
+<dialog id="details" aria-labelledby="dialog-title">
+<div class="dialog-top"><div><h2 id="dialog-title"></h2><p class="meta dialog-meta" id="dialog-meta"></p></div><form method="dialog"><button class="close" aria-label="Close project">×</button></form></div>
+<section class="locked-panel" id="locked-panel" aria-labelledby="locked-heading" hidden>
+<div class="locked-illustration" aria-hidden="true">
+<div class="redaction-lines"><span></span><span></span><span></span><span></span></div>
+<div class="lock-seal"><span class="padlock"></span></div>
+</div>
+<h3 id="locked-heading">Locked</h3>
+<p id="locked-invitation" class="dialog-copy"></p>
+<button class="button primary" id="copy-locked" type="button">Copy message to Jacob</button>
+</section>
+<div id="public-details">
+<section class="detail-section project-why" id="project-why" aria-labelledby="why-title" hidden>
+<h3 id="why-title">Why I’m making this</h3><p id="why" class="dialog-copy"></p>
+</section>
+<section class="detail-section" id="synopsis-panel" aria-labelledby="synopsis-title"><h3 id="synopsis-title">Synopsis</h3><p id="synopsis" class="dialog-copy"></p></section>
+<details class="detail-section model-handoff" id="model-handoff" hidden>
+<summary>Architecture for LLMs</summary>
+<p id="handoff-text" class="dialog-copy handoff-text"></p>
+<button class="button" id="copy-handoff" type="button">Copy context for an LLM</button>
+<output class="handoff-feedback" id="handoff-feedback" aria-live="polite"></output>
+</details>
+<section class="detail-section" id="progress-panel" aria-labelledby="progress-title"><h3 id="progress-title">Objectives</h3><ul id="benchmarks" class="benchmarks"></ul></section>
+<section aria-labelledby="notes-title"><h3 id="notes-title" class="notes-title">Leave a note</h3>
+<p id="note-prompt" class="dialog-copy"></p>
+<div id="actions" class="dialog-actions" role="group" aria-label="How to help"></div>
+<p id="suggestion" class="dialog-copy" hidden></p>
+<div id="topic-field"><label class="field-label" for="topic">Topic (optional)</label><input id="topic" class="topic-input" list="topics" maxlength="120" placeholder="Anything in the project"><datalist id="topics"></datalist></div>
+<label class="field-label" for="message">Your message</label>
+<p id="message-help" class="message"></p>
+<textarea id="message" aria-describedby="message-help" maxlength="2400"></textarea>
+</section>
+<div class="utilities"><button class="button primary" id="copy" type="button">Copy message</button><a class="button primary" id="form-link" hidden>Open response form ↗</a><button class="button" id="share" type="button">Copy quest link</button></div>
+</div>
+<output id="feedback" aria-live="polite"></output>
+</dialog>
+<script type="application/json" id="locked-projects">
+{
+  "absurd-computing": {
+    "invitation": "Ask me about this one in person.",
+    "message": "Hey Jacob, tell me about Absurd Computing Lab next time we hang out."
+  },
+  "monkey-hole": {
+    "invitation": "Talk to me first so we can coordinate before you jump in.",
+    "message": "Hey Jacob, I’m interested in Monkey Hole. Can we talk about how to coordinate?"
+  }
+}
+</script>
+<script>
+"use strict";
+// Leave the form URL blank to use the text-message flow. Setup is in the packaged README.
+const responseForm = { url: "", questEntry: "", actionEntry: "", messageEntry: "" };
+const featuredId = "jar-jar";
+const quests = [
+  { id:"jar-jar", icon:"🔥", category:"Writing", title:"Jar Jar script", description:"A political workplace comedy seen through the eyes of Tavin Venn, Jar Jar’s aide.",
+    date:"2027-01-07", dateLabel:"Print-ready target", milestone:"Ahead of FAN EXPO New Orleans", minutes:15,
+    task:"Read one scene and mark where you first want to know what happens next.", result:"A reaction in a text message is plenty. Ask Jacob for a scene and he’ll send one over." },
+  { id:"exit-notes", icon:"🗝️", category:"Games", title:"Liminal Language: Exit Notes", description:"A horror game where reading the room is how you get out.", minutes:15,
+    task:"Try one paper puzzle and say which clue you trusted first.", result:"Ask Jacob for a puzzle. Send back your first guess and the clue that led you there." },
+  { id:"convergence", icon:"⚡", category:"Games", title:"Project Convergence", minutes:10,
+    task:"Pitch one machine that turns one kind of energy into another, and give it a downside.", result:"A sentence or a quick sketch is enough. What goes in, what comes out, and what makes it tricky to run?" },
+  { id:"furby", icon:"🎛️", category:"Builds", title:"Instrumental Vocoder Furby", description:"Turn a Furby into a playable voice instrument.", minutes:10,
+    task:"Pick the best voice for the Furby and give it a name.", result:"Suggest a voice you’d enjoy hearing. A comparison, impression, or short voice note all work." },
+  { id:"polylogue", icon:"⌘", category:"Builds", title:"Polylogue", minutes:10,
+    task:"Pick a situation where two reasonable guesses compete. What would make you change your mind?",
+    result:"Send a short example, or ask me to walk you through how Polylogue would record both possibilities." },
+  { id:"neopia", icon:"🗂️", category:"Research", title:"Project Neopia", description:"An experiment in exploring public records through a nostalgic virtual archive.", minutes:15,
+    task:"Sketch how you’d find a document in a game.", result:"Pick a public record you’d want to find and describe where you’d click first." },
+  { id:"crt", icon:"🕹️", category:"Builds", title:"Pepper’s Ghost CRT Arcade Cabinet", description:"An arcade cabinet with a real CRT and a reflection that makes an image appear to float.", minutes:15,
+    task:"Pick one thing that should appear to float inside the cabinet.", result:"Describe the effect in a sentence. A sketch or a reference picture also works." },
+  { id:"corporate-worldbuilding", icon:"🍔", category:"Writing", title:"McRib Agent Worldbuilding", description:"Corporate chatbot ideas repurposed into fictional institutions and products.", minutes:10,
+    task:"Invent a petty rule for a speeder parking authority.", result:"Send the rule and one sentence on who would hate it most." },
+  { id:"can", icon:"🚘", category:"Builds", title:"Car Data Observer", description:"A project to make a car’s diagnostic data easier to read.", minutes:15,
+    task:"Help pick which of two alert descriptions makes more sense.", result:"Ask Jacob for two sample alerts and explain what you think each one means." },
+  { id:"absurd-computing", category:"Games", title:"Absurd Computing Lab" },
+  { id:"monkey-hole", category:"Research", title:"Monkey Hole" },
+  { id:"negative-space", icon:"📻", category:"Builds", title:"ActiMates & Hidden Messages", description:"Explore how a video can carry a signal that an interactive toy could respond to.", minutes:10,
+    task:"Invent one funny cue a toy could respond to during a show.", result:"Send the cue and what you want the toy to do when it hears it." },
+  { id:"mushroom-enzyme", icon:"🍄", category:"Chemistry", title:"Mushroom Enzyme Project", minutes:10,
+    task:"Name one thing a local bottle-recycling program would have to do to earn your trust.", result:"A quick reaction based on your experience with local recycling is enough." },
+  { id:"humidity-moisturizer", icon:"💧", category:"Chemistry", title:"Humidity-Adaptive Moisturizer", minutes:10,
+    task:"Tell me what you’d want a moisturizer to feel like when you go from muggy air into air conditioning.", result:"A sentence about how ordinary lotion behaves for you in those two settings is plenty." },
+  { id:"polylogue-watch-party", category:"Builds", title:"Polylogue Watch Party", buried:true }
+];
+const projectDetails = {
+  "jar-jar": {
+    why:"I’ve had this idea rolling around in my head for a while. Now that Ahmed Best, the voice of Jar Jar Binks, is coming to FAN EXPO New Orleans in January, I want to finish the script and get him to sign it.",
+    synopsis:"Tavin Venn joins Jar Jar’s staff expecting ordinary political work. As he grows from a new aide into the senator’s most trusted voice, his mentor Vessa Korr begins to see him as a threat. The series follows the people doing the paperwork as temporary powers harden into permanent authority.",
+    benchmarks:[
+      ["done","Settle Tavin as the lead and define his rivalry with Vessa."],
+      ["done","Choose the Episode 1 opening and closing beats."],
+      ["doing","Outline the season and work the Free Lanes Accord into the political story."],
+      ["next","Draft and polish a copy to bring to FAN EXPO."]
+    ],
+    topics:["Tavin Venn","Vessa Korr","Jar Jar","Episode 1","Dialogue","Worldbuilding","Political plot","Ending"],
+    prompt:"Anything in the story is fair game. Pitch a scene, question a character choice, riff on the politics, or point out something that feels off."
+  },
+  "exit-notes":{
+    why:"I wanted to make a horror game for older readers who struggle with reading. It should feel like a skill you use to survive, with room to ask for help without feeling embarrassed.",
+    synopsis:"A horror game where reading is how you survive. The room gives you written clues about how to get out. The tension comes from deciding what the words mean while guessing wrong carries a cost.",
+    benchmarks:[
+      ["done","Set the premise: reading and interpretation drive survival."],
+      ["next","Design one room around a complete clue-to-escape sequence."],
+      ["next","Build a playable version of that room and watch someone try it."]
+    ],
+    topics:["Clue","Item","Room","Level","Monster","Writing","Atmosphere","Game mechanic"],
+    prompt:"Suggest anything you’d want to find, fear, read, or do in the game. An item, a scrap of text, or a whole level all fit."
+  },
+  "convergence":{
+    why:"I wanted to make a factory game where energy is the thing you route, store, and transform. I like the idea that two very different setups could be trying to push energy toward the same point.",
+    synopsis:"A 2D factory game about concentrating energy at a single target. You start in a small lab and work your way up to a network of facilities. Each needs a different way to generate, store, or convert energy while dealing with heat and stability.",
+    benchmarks:[["done","Define the factory loop around energy conversion and concentration."],["done","Sketch Convergence Lab as a small first version."],["next","Build one playable setup that feeds a convergence target."]],
+    topics:["Energy types","Machines","Storage","Heat","Factory layout","Progression"],
+    prompt:"Pitch a machine, a trade-off, a strange energy source, or a way to make the factory click."
+  },
+  "polylogue":{
+    why:"I want to be able to open up an AI-assisted investigation and see which possibilities were on the table, what changed, and which questions were still open. I also want to branch from an earlier point and see where a different assumption leads.",
+    synopsis:"Polylogue is a local Common Lisp framework that keeps a scratchpad you can inspect: what you currently believe, what you’re guessing, and what still doesn’t add up. It records changes as events so you can replay them or try a different branch. The plan is for local language models to suggest ideas as one of several voices, with Lisp keeping the record.",
+    benchmarks:[["done","Define the Common Lisp architecture, event history, and branching model."],["next","Build out the first Lisp-driven flow for inspecting, replaying, and saving state."],["next","Add local language-model voices once the core flow is in place."]],
+    topics:["Beliefs and hypotheses","Branches","What an LLM can suggest","How to explain it","Everyday example"],
+    prompt:"Give me a case where it’s useful to keep two guesses alive, or tell me which part you’d like me to explain out loud.",
+    handoff:[
+      "Polylogue is a local Common Lisp framework for explicit, inspectable, branching cognitive state. The core objects include beliefs, hypotheses, contradictions, and open questions.",
+      "Common Lisp functions are the canonical API. Slash commands call those same functions. Public changes create events, and apply-event is the designated path for mutating state. Events support replay, and a branch can explore a different assumption from a fork point.",
+      "The initial design uses a human operator and an example voice. Local LLMs are a later integration. Treat a model as a contributing voice that can propose a hypothesis, a challenge, or a question. Keep those proposals distinct from the recorded state until the framework applies the corresponding event.",
+      "When helping design an extension, specify the current state, the proposed contribution, the event that would apply it, and what a user should be able to inspect afterward. Treat this as an architecture brief and verify implementation status against the source before making code-level claims."
+    ].join("\n\n")
+  },
+  "furby":{
+    why:"Enough said.",
+    synopsis:"Build an instrument that makes a Furby’s voice playable. The idea is to use vocal processing and performance controls to turn the toy’s uncanny sound into something you can play on purpose.",
+    benchmarks:[["done","Define the playable voice-instrument concept."],["next","Prototype one voice and a simple way to play it."]],
+    topics:["Voice","Controls","Sounds","Toy design"]
+  },
+  "neopia":{
+    why:"I started with a question: could you preserve real public records inside a virtual world? I want to see if exploring an archive can feel like exploring a place.",
+    synopsis:"Explore a public-records archive as a small, nostalgic virtual world. A visitor should be able to find documents, tell what has been redacted, and carry a copy of the archive away.",
+    benchmarks:[["done","Outline the portable archive, document retrieval, and redaction model."],["next","Assemble one portable archive and test whether a visitor can find a record."]],
+    topics:["Navigation","Public records","Archive design","Games","Visual style"]
+  },
+  "crt":{
+    why:"I wanted to build a ghostly arcade cabinet in my garage. Space is tight, so I’d like it to double as a coffee table I can actually live with.",
+    synopsis:"Build a CRT arcade cabinet that uses an angled reflection to make a game element appear to float. The custom enclosure brings together the physical display and the optical effect.",
+    benchmarks:[["done","Choose the CRT and reflection as the core design."],["next","Mock up a single floating effect and check the viewing angle."]],
+    topics:["Visual effect","Cabinet","Game idea","Controls"]
+  },
+  "corporate-worldbuilding":{
+    why:"I wanted to see what real company chatbots could contribute to a fictional world. The most interesting bits were the rules and institutions I could bring into the Jar Jar script.",
+    synopsis:"Use the rules and language of corporate support as source material for fictional institutions. A mundane policy about freight, permits, or returns can turn into a political problem for someone in the story.",
+    benchmarks:[["done","Collect prompts and develop the Free Lanes Accord idea."],["next","Decide which institutions and policies belong in particular stories."]],
+    topics:["Institution","Policy","Speeders","Trade rules","Scene idea"]
+  },
+  "can":{
+    why:"I wanted to see whether the data my car already produces could help me make sense of intermittent faults. I’m curious what I can learn by watching how that data changes over time.",
+    synopsis:"Make vehicle diagnostic data easier to read by comparing captured messages with a baseline and showing changes in clear language.",
+    benchmarks:[["done","Capture sample data, establish a baseline, and store sessions and alerts."],["next","Compare sample alert wording with someone unfamiliar with the setup."]],
+    topics:["Alert wording","Dashboard","Useful context"]
+  },
+  "negative-space":{
+    why:"I watched someone pull signals out of a Barney video to figure out how a Microsoft ActiMates doll would have responded. It made me wonder whether I could put a cue in a YouTube video that makes a seemingly unrelated toy do something.",
+    synopsis:"Explore the idea of a video carrying cues an interactive toy could respond to, inspired by Microsoft’s ActiMates. The fun part is designing what happens when the toy reacts at just the right moment.",
+    benchmarks:[["done","Identify ActiMates as a reference."],["next","Design a small cue-and-response demonstration."]],
+    topics:["Toy response","Cue","Video gag","Demo"]
+  },
+  "mushroom-enzyme":{
+    why:"I started this because local recycling felt patchy and hard to trust. I wanted to know whether my community could do something useful with its plastic bottles.",
+    synopsis:"An early exploration of what fungal enzymes might contribute to processing PET drink bottles, and whether a community-scale effort could work in practice.",
+    benchmarks:[["done","Choose PET bottles as the focus and identify barriers to a local program."],["next","Review what existing research has demonstrated and how that compares with what a community program would need."]],
+    topics:["Local recycling","PET bottles","Community participation","Research leads"],
+    prompt:"What would make a small local recycling program useful enough to stick around? Thoughts on trust, collection, or incentives are welcome."
+  },
+  "humidity-moisturizer":{
+    why:"I kept thinking about how a lotion feels when you go from muggy outdoor air into dry air conditioning. I wondered if a moisturizer could take advantage of the humidity outside and help hold on to that moisture indoors.",
+    synopsis:"A moisturizer concept designed to respond to changes in humidity. The goal is a comfortable feel in both environments, without visible swelling or stickiness.",
+    benchmarks:[["done","Define the outdoor-to-indoor use case and what the product should feel like."],["next","Check whether an early prototype responds to humidity as intended."]],
+    topics:["Skin feel","Humidity","Air conditioning","What would make it useful"],
+    prompt:"Tell me when your current moisturizer feels too heavy, sticky, or ineffective. Everyday examples help shape what this should do."
+  },
+  "polylogue-watch-party":{
+    why:"What I find interesting is being able to replay what changed as the video went on. Imagine an early guess showing up in the chat, then seeing which later scene made that guess fall apart.",
+    synopsis:"Imagine the chat replay next to a YouTube video. Local AI models comment as the video plays, and Polylogue keeps a running record of their stated guesses and how those guesses change. You can replay the conversation alongside the video afterward.",
+    benchmarks:[["done","Outline timed model comments and a record of changing guesses."],["parked","Set aside the video watch-party concept."]],
+    topics:["Talk it through","What clicked","Where I got lost","What a demo could show"],
+    revivalPrompt:"Ask me to talk it through. Then tell me what clicked, where I lost you, or how you’d describe it to someone else."
+  }
+};
+const benchmarkLabels = {done:"Done",doing:"In progress",next:"Next",parked:"Parked"};
+const actions = [
+  { id:"Project note", draft:q=>"" },
+  { id:"Try a quest", draft:q=>`I’d like to try this: ${q.task}` },
+  { id:"Step out", draft:q=>"I’m stepping out for now. Feel free to open it up to someone else." }
+];
+const byId = id => document.getElementById(id);
+const lockedProjects = JSON.parse(byId("locked-projects").textContent);
+const isLocked = quest => Object.hasOwn(lockedProjects,quest.id);
+const dialog = byId("details");
+const message = byId("message");
+const feedback = byId("feedback");
+const topic = byId("topic");
+const noteDrafts = new Map();
+let publishedProgress = {};
+const displayDate = new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
+const chicagoDate = new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"2-digit",day:"2-digit",timeZone:"America/Chicago"});
+const categories = ["All","Writing","Games","Builds","Research","Chemistry"];
+const defaultLimit = 5;
+let category = "All";
+let expanded = false;
+let currentQuest;
+let activeAction;
+const visibleProgress = new Map();
+const buriedQuests = quests.filter(quest=>quest.buried);
+const boardQuests = quests.filter(quest=>quest.id!==featuredId && !quest.buried);
+const graveyardRequest = {id:"graveyard",title:"Graveyard",buried:true};
+const titleOrder = new Intl.Collator("en");
+const sortProjects = {
+  title:(first,second)=>titleOrder.compare(first.title,second.title),
+  effort:(first,second)=>(first.minutes ?? Number.MAX_SAFE_INTEGER)-(second.minutes ?? Number.MAX_SAFE_INTEGER)
+};
+
+function element(tag, className, content) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (content !== undefined) node.textContent = content;
+  return node;
+}
+function questButton(quest) {
+  const label = quest.buried && !isLocked(quest) ? "Pitch a revival" : "View project";
+  const button = element("button","button",label+" →");
+  button.type = "button";
+  button.setAttribute("aria-label",`${label}: ${quest.title}`);
+  button.addEventListener("click",()=>openQuest(quest));
+  return button;
+}
+function renderFeatured() {
+  const quest = quests.find(item=>item.id===featuredId);
+  if (!quest || quest.buried) return;
+  const panel = element("article","feature");
+  const info = element("div");
+  const when = quest.date ? new Date(quest.date+"T00:00:00Z") : null;
+  const today = Object.fromEntries(chicagoDate.formatToParts(new Date()).map(part=>[part.type,part.value]));
+  const days = when ? Math.round((when - Date.UTC(today.year,today.month-1,today.day))/86400000) : null;
+  panel.classList.toggle("urgent",days !== null && days >= 0 && days <= 14);
+  const dateStatus = days === null ? "Featured quest" : days < 0 ? "Target date passed" : days === 0 ? "🔥 Target today" : days <= 14 ? "🔥 Coming up" : "Featured quest";
+  info.append(element("p","label",dateStatus),element("h2","",quest.title),element("p","",quest.description));
+  if (when) {
+    const deadline = element("p","deadline",quest.dateLabel+" · ");
+    const date = element("time","",displayDate.format(when));
+    date.dateTime = quest.date;
+    deadline.append(date,` · ${quest.milestone}`);
+    info.append(deadline);
+  }
+  const task = element("div","feature-task");
+  task.append(questButton(quest));
+  panel.append(info,task);
+  byId("featured").append(panel);
+}
+function renderProgressSummary(quest,container) {
+  const rows = publishedProgress[quest.id] || projectDetails[quest.id].benchmarks;
+  const completed = rows.filter(([status])=>status==="done").length;
+  const progress = element("progress");
+  progress.max = rows.length;
+  progress.value = completed;
+  progress.setAttribute("aria-label",`${quest.title} objectives completed`);
+  container.replaceChildren(element("span","",`${completed}/${rows.length} complete`),progress);
+}
+function renderQuests() {
+  const list = boardQuests.filter(quest=>category==="All" || quest.category===category);
+  const compare = sortProjects[byId("sort").value];
+  if (compare) list.sort(compare);
+  const visible = expanded ? list : list.slice(0,defaultLimit);
+  visibleProgress.clear();
+  byId("quests").replaceChildren(...visible.map(quest=>{
+    const locked = isLocked(quest);
+    const card = element("article",locked ? "quest locked-card" : "quest");
+    const main = element("div","quest-main");
+    const icon = element("span","icon",quest.icon);
+    icon.setAttribute("aria-hidden","true");
+    if (locked) icon.append(element("span","padlock"));
+    const context = element("div");
+    const metadata = locked ? quest.category : `${quest.category} · ~${quest.minutes} min task`;
+    context.append(element("h3","",quest.title),element("p","meta",metadata));
+    main.append(icon,context);
+    const progress = element("div","progress-mini");
+    if (locked) {
+      progress.append(element("span","locked-status","Locked"));
+    } else {
+      visibleProgress.set(quest,progress);
+      renderProgressSummary(quest,progress);
+    }
+    card.append(main,progress,questButton(quest));
+    return card;
+  }));
+  byId("count").textContent = `${visible.length} of ${list.length} open-ended projects`;
+  const more = byId("more");
+  more.hidden = list.length <= defaultLimit;
+  more.textContent = expanded ? "Fewer projects ↑" : "More projects ↓";
+  more.setAttribute("aria-expanded",String(expanded));
+  for (const filter of byId("filters").children) filter.setAttribute("aria-pressed",String(filter.dataset.category===category));
+}
+function renderGraveyard() {
+  const list = byId("buried-projects");
+  list.hidden = buriedQuests.length === 0;
+  list.replaceChildren(...buriedQuests.map(quest=>{
+    const row = element("li");
+    row.append(element("h3","",quest.title),questButton(quest));
+    return row;
+  }));
+}
+function formTarget() {
+  if (!responseForm.url || !responseForm.questEntry || !responseForm.actionEntry || !responseForm.messageEntry) return null;
+  try {
+    const url = new URL(responseForm.url);
+    return url.origin === "https://docs.google.com" && /^\/forms\/d\/e\/[^/]+\/viewform$/.test(url.pathname) ? url : null;
+  } catch { return null; }
+}
+function outgoingMessage(forForm = false) {
+  const content = message.value.trim();
+  const subject = activeAction.id === "Project note" ? topic.value.trim() : "";
+  const header = forForm ? "" : `Hey Jacob — ${currentQuest.title}\n`;
+  return header + (subject ? `Topic: ${subject}\n\n` : "") + content;
+}
+function updateFormLink() {
+  const link = byId("form-link");
+  const target = formTarget();
+  const hasMessage = Boolean(message.value.trim());
+  link.hidden = !target;
+  link.removeAttribute("href");
+  byId("copy").hidden = Boolean(target);
+  byId("copy").disabled = !hasMessage;
+  byId("message-help").textContent = target ?
+    "Open the form to review and send your note." :
+    "Copy your note into a text or DM to Jacob.";
+  if (target) {
+    link.setAttribute("aria-disabled",String(!hasMessage));
+    if (hasMessage) {
+      target.searchParams.set(responseForm.questEntry,currentQuest.title);
+      target.searchParams.set(responseForm.actionEntry,activeAction.id);
+      target.searchParams.set(responseForm.messageEntry,outgoingMessage(true));
+      link.href = target.href;
+    }
+  }
+}
+function chooseAction(action) {
+  activeAction = action;
+  const isNote = action.id === "Project note";
+  const draft = noteDrafts.get(currentQuest.id);
+  message.value = isNote ? draft?.message || "" : action.draft(currentQuest);
+  topic.value = isNote ? draft?.topic ?? (currentQuest.buried ? "Revival idea" : "") : "";
+  byId("topic-field").hidden = !isNote;
+  const suggestion = byId("suggestion");
+  suggestion.hidden = action.id !== "Try a quest";
+  suggestion.textContent = currentQuest.result;
+  feedback.textContent = "";
+  for (const button of byId("actions").children) button.setAttribute("aria-pressed",String(button.textContent===action.id));
+  updateFormLink();
+}
+function renderBenchmarks(quest) {
+  const rows = publishedProgress[quest.id] || projectDetails[quest.id].benchmarks;
+  byId("benchmarks").replaceChildren(...rows.map(([state, title])=>{
+    const row = element("li");
+    const status = element("span","benchmark-status",benchmarkLabels[state]);
+    status.dataset.state = state;
+    row.dataset.state = state;
+    row.append(status,element("span","",title));
+    return row;
+  }));
+}
+async function loadProgress() {
+  if (!["https:","http:"].includes(location.protocol)) return;
+  try {
+    const response = await fetch("./progress.json",{cache:"no-cache"});
+    if (!response.ok) return;
+    const data = await response.json();
+    publishedProgress = Object.fromEntries(quests.flatMap(quest=>{
+      if (isLocked(quest)) return [];
+      const rows = data[quest.id];
+      if (!Array.isArray(rows)) return [];
+      const valid = rows.filter(row=>Array.isArray(row) && Object.hasOwn(benchmarkLabels,row[0]) && typeof row[1] === "string" && row[1].trim());
+      return valid.length ? [[quest.id,valid]] : [];
+    }));
+    for (const [quest,container] of visibleProgress) renderProgressSummary(quest,container);
+    if (currentQuest && currentQuest !== graveyardRequest && dialog.open && !isLocked(currentQuest)) renderBenchmarks(currentQuest);
+  } catch {
+    // The embedded milestones also work from a standalone file or release archive.
+  }
+}
+function openQuest(quest) {
+  currentQuest = quest;
+  const locked = isLocked(quest);
+  byId("dialog-title").textContent = quest.title;
+  byId("dialog-meta").textContent = quest.buried ? "Graveyard" : quest.category;
+  byId("locked-panel").hidden = !locked;
+  byId("public-details").hidden = locked;
+  feedback.textContent = "";
+  if (locked) {
+    byId("locked-invitation").textContent = lockedProjects[quest.id].invitation;
+  } else {
+    fillPublicDetails(quest);
+  }
+  if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
+}
+function fillPublicDetails(quest) {
+  const isGeneralRevival = quest === graveyardRequest;
+  const detail = projectDetails[quest.id];
+  const why = detail?.why?.trim() || "";
+  byId("why").textContent = why;
+  byId("project-why").hidden = !why;
+  byId("synopsis-panel").hidden = isGeneralRevival;
+  byId("progress-panel").hidden = isGeneralRevival;
+  byId("synopsis").textContent = detail?.synopsis || "";
+  const handoff = byId("model-handoff");
+  handoff.hidden = !detail?.handoff;
+  handoff.open = false;
+  byId("handoff-text").textContent = detail?.handoff || "";
+  byId("handoff-feedback").textContent = "";
+  byId("actions").hidden = Boolean(quest.buried);
+  byId("notes-title").textContent = quest.buried ? "Pitch a revival" : "Leave a note";
+  byId("note-prompt").textContent = quest.buried ?
+    (isGeneralRevival ? "Name the shelved idea and tell me what would make you want to see it come back." :
+      detail.revivalPrompt || "Tell me what still interests you, what you’d change, or how you’d want to help bring it back.") :
+    detail.prompt || "Ideas, questions, and reactions about any part of this project are welcome.";
+  byId("topics").replaceChildren(...(detail?.topics || []).map(label=>{
+    const option = element("option");
+    option.value = label;
+    return option;
+  }));
+  if (!isGeneralRevival) renderBenchmarks(quest);
+  chooseAction(actions[0]);
+}
+function handleDraftInput() {
+  if (activeAction.id === "Project note") {
+    noteDrafts.set(currentQuest.id,{topic:topic.value,message:message.value});
+  }
+  updateFormLink();
+}
+async function copyText(value, kind, status = feedback) {
+  try {
+    await navigator.clipboard.writeText(value);
+    status.textContent = `${kind} copied.`;
+  } catch {
+    window.prompt(`Copy ${kind.toLowerCase()}`,value);
+  }
+}
+for (const item of categories) {
+  const button = element("button","filter");
+  const total = item==="All" ? boardQuests.length : boardQuests.filter(quest=>quest.category===item).length;
+  button.dataset.category = item;
+  button.append(element("span","",item),element("span","facet-count",total));
+  button.type = "button";
+  button.addEventListener("click",()=>{ category = item; expanded = false; renderQuests(); });
+  byId("filters").append(button);
+}
+for (const action of actions) {
+  const button = element("button","button",action.id);
+  button.type = "button";
+  button.addEventListener("click",()=>chooseAction(action));
+  byId("actions").append(button);
+}
+byId("revival-request").addEventListener("click",()=>openQuest(graveyardRequest));
+byId("sort").addEventListener("change",()=>{ expanded = false; renderQuests(); });
+byId("more").addEventListener("click",()=>{ expanded = !expanded; renderQuests(); });
+message.addEventListener("input",handleDraftInput);
+topic.addEventListener("input",handleDraftInput);
+byId("copy-locked").addEventListener("click",()=>{
+  copyText(lockedProjects[currentQuest.id].message,"Message");
+});
+byId("copy-handoff").addEventListener("click",()=>
+  copyText(projectDetails[currentQuest.id].handoff,"LLM context",byId("handoff-feedback"))
+);
+byId("copy").addEventListener("click",()=>copyText(outgoingMessage(),"Message"));
+byId("share").hidden = location.protocol === "file:";
+byId("share").addEventListener("click",()=>{
+  const url = new URL(location.href);
+  url.searchParams.set("quest",currentQuest.id);
+  url.hash = "";
+  copyText(url.href,"Quest link");
+});
+byId("form-link").target = "_blank";
+byId("form-link").rel = "noopener noreferrer";
+renderFeatured();
+renderQuests();
+renderGraveyard();
+const linkedId = new URL(location.href).searchParams.get("quest");
+const linkedQuest = linkedId === graveyardRequest.id ? graveyardRequest : quests.find(quest=>quest.id===linkedId);
+if (linkedQuest) openQuest(linkedQuest);
+loadProgress();
+</script>
+</body>
+</html>
