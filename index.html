@@ -241,7 +241,7 @@ textarea { display: block; min-height: 81px; resize: vertical; }
 const responseForm = { url: "", questEntry: "", actionEntry: "", messageEntry: "" };
 const featuredId = "jar-jar";
 const quests = [
-  { id:"jar-jar", icon:"🔥", category:"Writing", title:"Jar Jar script", description:"A political workplace comedy seen through the eyes of Tavin Venn, Jar Jar’s aide.",
+  { id:"jar-jar", icon:"🔥", category:"Writing", title:"Jar Jar script", description:"Veep meets The West Wing in the Galactic Senate. A rookie aide takes a job working for Jar Jar Binks and starts to wonder if the biggest joke in politics is actually the smartest guy in the room.",
     date:"2027-01-07", dateLabel:"Print-ready target", milestone:"Ahead of FAN EXPO New Orleans", minutes:15,
     task:"Read one scene and mark where you first want to know what happens next.", result:"A reaction in a text message is plenty. Ask Jacob for a scene and he’ll send one over." },
   { id:"exit-notes", icon:"🗝️", category:"Games", title:"Liminal Language: Exit Notes", description:"A horror game where reading the room is how you get out.", minutes:15,
@@ -269,7 +269,7 @@ const quests = [
     task:"Name one thing a local bottle-recycling program would have to do to earn your trust.", result:"A quick reaction based on your experience with local recycling is enough." },
   { id:"humidity-moisturizer", icon:"💧", category:"Chemistry", title:"Humidity-Adaptive Moisturizer", minutes:10,
     task:"Tell me what you’d want a moisturizer to feel like when you go from muggy air into air conditioning.", result:"A sentence about how ordinary lotion behaves for you in those two settings is plenty." },
-  { id:"polylogue-watch-party", category:"Tools", title:"Polylogue Watch Party", buried:true }
+  { id:"polylogue-watch-party", category:"Builds", title:"Polylogue Watch Party", buried:true }
 ];
 const projectDetails = {
   "jar-jar": {
@@ -390,7 +390,7 @@ const noteDrafts = new Map();
 let publishedProgress = {};
 const displayDate = new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
 const chicagoDate = new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"2-digit",day:"2-digit",timeZone:"America/Chicago"});
-const categories = ["All","Writing","Games","Builds","Research","Chemistry","Lagniappe","Tools"];
+const categories = ["All","Writing","Games","Builds","Research","Chemistry","Lagniappe"];
 const defaultLimit = 5;
 let category = "All";
 let expanded = false;
@@ -635,7 +635,6 @@ async function copyText(value, kind, status = feedback) {
 for (const item of categories) {
   const button = element("button","filter");
   const total = item==="All" ? boardQuests.length : boardQuests.filter(quest=>quest.category===item).length;
-  if (item === "Tools" && total === 0) continue;
   button.dataset.category = item;
   button.append(element("span","",item),element("span","facet-count",total));
   button.type = "button";
