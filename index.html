@@ -310,6 +310,9 @@ textarea { min-height:79px; resize:vertical; }
 .graveyard-title h2 { margin:0; font-size:1.17rem; line-height:1.15; }
 .graveyard-title p { margin:4px 0 0; color:var(--muted); font-size:.8rem; }
 .graveyard .button { color:#f2d5f5; border-color:#805b88; }
+.revival-button { gap:5px; }
+.revival-card { display:block; flex:none; width:32px; height:36px; }
+@media (prefers-reduced-motion:reduce) { .revival-card { display:none; } }
 .tombstone {
   position:relative; flex:none; display:grid; place-items:center;
   width:35px; height:37px; margin:0 2px 2px 3px;
@@ -362,7 +365,7 @@ textarea { min-height:79px; resize:vertical; }
 <section class="graveyard" id="graveyard" aria-labelledby="graveyard-title">
 <div class="graveyard-header">
 <div class="graveyard-title"><span class="tombstone" aria-hidden="true"></span><div><h2 id="graveyard-title">Graveyard</h2><p id="graveyard-caption">Have a soft spot for an idea I shelved? Tell me what would make it worth another go.</p></div></div>
-<button class="button" id="revival-request" type="button">Pitch a revival ↗</button>
+<button class="button revival-button" id="revival-request" type="button"><img class="revival-card" src="./assets/monster-reborn-spin.gif" alt="" aria-hidden="true" width="32" height="36"> Pitch a revival ↗</button>
 </div>
 <ul class="graveyard-list" id="buried-projects" aria-label="Buried projects" hidden></ul>
 </section>
