@@ -273,7 +273,8 @@ const quests = [
     task:"Name one thing a local bottle-recycling program would have to do to earn your trust.", result:"A quick reaction based on your experience with local recycling is enough." },
   { id:"humidity-moisturizer", icon:"💧", category:"Chemistry", title:"Humidity-Adaptive Moisturizer", minutes:10,
     task:"Tell me what you’d want a moisturizer to feel like when you go from muggy air into air conditioning.", result:"A sentence about how ordinary lotion behaves for you in those two settings is plenty." },
-  { id:"polylogue-watch-party", category:"Tools", title:"Polylogue Watch Party", buried:true }
+  { id:"polylogue-watch-party", category:"Tools", title:"Polylogue Watch Party", buried:true },
+  { id:"freaky-deaky-costume", category:"Builds", title:"Freaky Deaky Costume", buried:true }
 ];
 const projectDetails = {
   "jar-jar": {
@@ -368,6 +369,13 @@ const projectDetails = {
     benchmarks:[["done","Define the outdoor-to-indoor use case and what the product should feel like."],["next","Check whether an early prototype responds to humidity as intended."]],
     topics:["Skin feel","Humidity","Air conditioning","What would make it useful"],
     prompt:"Tell me when your current moisturizer feels too heavy, sticky, or ineffective. Everyday examples help shape what this should do."
+  },
+  "freaky-deaky-costume":{
+    why:"I wanted a cyberpunk costume for Freaky Deaky that I could dance in, with vents that looked like part of the outfit and could actually help me cool down.",
+    synopsis:"A cropped hoodie with a cybernetic arm sleeve and a fan-powered back panel. Visible vents turn the cooling system into part of the costume.",
+    benchmarks:[["done","Pick the cropped hoodie and vented back panel concept."],["parked","Prototype the fan and vent layout."]],
+    topics:["Hoodie","Cybernetic arm","Fans and vents","Comfort on the dance floor"],
+    revivalPrompt:"Have an idea for the arm sleeve or a lightweight way to make the vents work? A sketch or a quick suggestion is plenty."
   },
   "polylogue-watch-party":{
     why:"What I find interesting is being able to replay what changed as the video went on. Imagine an early guess showing up in the chat, then seeing which later scene made that guess fall apart.",
