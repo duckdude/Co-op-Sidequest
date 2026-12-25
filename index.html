@@ -15,7 +15,6 @@
   color-scheme: light;
   --ogre: "Caprasimo", Georgia, serif;
   --paper: #fffdf6;
-  --page: #e1dfb6;
   --ink: #252617;
   --green: #364821;
   --muted: #595944;
@@ -26,7 +25,7 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 400 17px/1.45 var(--ogre); font-variant-caps: small-caps; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.45 var(--ogre); font-variant-caps: small-caps; }
 body:has(dialog[open]) { overflow: hidden; }
 h1, h2, h3, p { margin: 0; }
 a { color: var(--green); }
@@ -249,7 +248,7 @@ const quests = [
     task:"Try one paper puzzle and say which clue you trusted first.", result:"Ask Jacob for a puzzle. Send back your first guess and the clue that led you there." },
   { id:"convergence", icon:"⚡", category:"Games", title:"Project Convergence", minutes:10,
     task:"Pitch one machine that turns one kind of energy into another, and give it a downside.", result:"A sentence or a quick sketch is enough. What goes in, what comes out, and what makes it tricky to run?" },
-  { id:"furby", icon:"🎛️", category:"Builds", title:"Instrumental Vocoder Furby", description:"Turn a Furby into a playable voice instrument.", minutes:10,
+  { id:"furby", icon:"🎛️", category:"Lagniappe", title:"Instrumental Vocoder Furby", description:"Turn a Furby into a playable voice instrument.", minutes:10,
     task:"Pick the best voice for the Furby and give it a name.", result:"Suggest a voice you’d enjoy hearing. A comparison, impression, or short voice note all work." },
   { id:"polylogue", icon:"⌘", category:"Builds", title:"Polylogue", minutes:10,
     task:"Pick a situation where two reasonable guesses compete. What would make you change your mind?",
@@ -258,7 +257,7 @@ const quests = [
     task:"Sketch how you’d find a document in a game.", result:"Pick a public record you’d want to find and describe where you’d click first." },
   { id:"crt", icon:"🕹️", category:"Builds", title:"Pepper’s Ghost CRT Arcade Cabinet", description:"An arcade cabinet with a real CRT and a reflection that makes an image appear to float.", minutes:15,
     task:"Pick one thing that should appear to float inside the cabinet.", result:"Describe the effect in a sentence. A sketch or a reference picture also works." },
-  { id:"corporate-worldbuilding", icon:"🍔", category:"Writing", title:"McRib Agent Worldbuilding", description:"Corporate chatbot ideas repurposed into fictional institutions and products.", minutes:10,
+  { id:"corporate-worldbuilding", icon:"🍔", category:"Lagniappe", title:"McRib Agent Worldbuilding", description:"Corporate chatbot ideas repurposed into fictional institutions and products.", minutes:10,
     task:"Invent a petty rule for a speeder parking authority.", result:"Send the rule and one sentence on who would hate it most." },
   { id:"can", icon:"🚘", category:"Builds", title:"Car Data Observer", description:"A project to make a car’s diagnostic data easier to read.", minutes:15,
     task:"Help pick which of two alert descriptions makes more sense.", result:"Ask Jacob for two sample alerts and explain what you think each one means." },
@@ -391,7 +390,7 @@ const noteDrafts = new Map();
 let publishedProgress = {};
 const displayDate = new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
 const chicagoDate = new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"2-digit",day:"2-digit",timeZone:"America/Chicago"});
-const categories = ["All","Writing","Games","Builds","Research","Chemistry"];
+const categories = ["All","Writing","Games","Builds","Research","Chemistry","Lagniappe"];
 const defaultLimit = 5;
 let category = "All";
 let expanded = false;
