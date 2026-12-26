@@ -383,9 +383,16 @@ const projectDetails = {
     revivalPrompt:"Have an idea for the arm sleeve or a lightweight way to make the vents work? A sketch or a quick suggestion is plenty."
   },
   "polylogue-watch-party":{
-    why:"What I find interesting is being able to replay what changed as the video went on. Imagine an early guess showing up in the chat, then seeing which later scene made that guess fall apart.",
-    synopsis:"Imagine the chat replay next to a YouTube video. Local AI models comment as the video plays, and Polylogue keeps a running record of their stated guesses and how those guesses change. You can replay the conversation alongside the video afterward.",
-    benchmarks:[["done","Outline timed model comments and a record of changing guesses."],["parked","Set aside the video watch-party concept."]],
+    why:"I want to open up an AI-assisted investigation and see which ideas were on the table, what changed, and what's still unresolved. A chat log buries all that.",
+    synopsis:"Polylogue is a local TypeScript workspace, with Lisp-style commands, for thinking you can inspect. Ideas are linked objects: claims, questions, objections, contradictions. Roles like Skeptic and Builder propose changes, and nothing counts until it's judged. Every step is logged, so you can rewind and see why something changed. It's also the engine under Machine Gothic, where an AI watches a story and you see its understanding shift.",
+    benchmarks:[
+      ["done","Core engine: custom roles, accept/reject, confidence tracking, replay."],
+      ["done","Local AI models through Ollama."],
+      ["done","Browser screening room for replaying what the AI noticed, said and worked through."],
+      ["done","First story fork where the AI's choice has a permanent cost."],
+      ["next","Live screenings, with friends able to post comments."],
+      ["next","Branch from an earlier point and compare paths."]
+    ],
     topics:["Talk it through","What clicked","Where I got lost","What a demo could show"],
     revivalPrompt:"Ask me to talk it through. Then tell me what clicked, where I lost you, or how you’d describe it to someone else."
   }
