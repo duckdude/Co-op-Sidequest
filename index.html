@@ -110,6 +110,8 @@ dialog::backdrop { background: #2526176b; }
 .benchmark-status { color: var(--muted); }
 .benchmark-status[data-state="done"] { color: var(--green); }
 .benchmark-status[data-state="doing"] { color: var(--urgent); }
+.objective-phase { color: var(--green); font-size: .88em; }
+.objective-phase { display: block; }
 .dialog-actions, .utilities { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
 .dialog-actions .button[aria-pressed="true"] { background: var(--wash); border-color: var(--green); }
 .field-label { display: block; font-size: .9rem; margin: 8px 0 3px; }
@@ -404,6 +406,12 @@ const feedback = byId("feedback");
 const topic = byId("topic");
 const noteDrafts = new Map();
 let publishedProgress = {};
+let publishedPhases = {projects:{}, issues:{}};
+const phaseNames = new Set(["Design Phase", "Build Phase", "QA/Testing"]);
+function phaseName(values, key) {
+  const name = values?.[key];
+  return phaseNames.has(name) ? name : "";
+}
 const displayDate = new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
 const chicagoDate = new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"2-digit",day:"2-digit",timeZone:"America/Chicago"});
 const categories = ["All","Writing","Games","Builds","Research","Chemistry","Lagniappe","Tools"];
@@ -463,7 +471,8 @@ function renderFeatured() {
   const days = when ? Math.round((when - Date.UTC(today.year,today.month-1,today.day))/86400000) : null;
   panel.classList.toggle("urgent",days !== null && days >= 0 && days <= 14);
   const dateStatus = deadlineCompleted(quest) ? "Completed" : days === null ? "Featured quest" : days < 0 ? "Target date passed" : days === 0 ? "🔥 Target today" : days <= 14 ? "🔥 Coming up" : "Featured quest";
-  info.append(element("p","label",dateStatus),element("h2","",quest.title),element("p","",quest.description));
+  const phase = phaseName(publishedPhases.projects,quest.id);
+  info.append(element("p","label",[dateStatus,phase].filter(Boolean).join(" · ")),element("h2","",quest.title),element("p","",quest.description));
   if (when) {
     const deadline = element("p","deadline",quest.dateLabel+" · ");
     const date = element("time","",displayDate.format(when));
@@ -499,7 +508,8 @@ function renderQuests() {
     icon.setAttribute("aria-hidden","true");
     if (locked) icon.append(element("span","padlock"));
     const context = element("div");
-    const metadata = locked ? quest.category : `${quest.category} · ~${quest.minutes} min task`;
+    const phase = phaseName(publishedPhases.projects,quest.id);
+    const metadata = locked ? quest.category : [quest.category,phase,`~${quest.minutes} min task`].filter(Boolean).join(" · ");
     context.append(element("h3","",quest.title),element("p","meta",metadata));
     if (quest.date) {
       const date = element("time","",displayDate.format(new Date(quest.date+"T00:00:00Z")));
@@ -593,12 +603,15 @@ function chooseAction(action) {
 }
 function renderBenchmarks(quest) {
   const rows = publishedProgress[quest.id] || projectDetails[quest.id].benchmarks;
-  byId("benchmarks").replaceChildren(...rows.map(([state, title])=>{
+  byId("benchmarks").replaceChildren(...rows.map(([state, title, issue])=>{
     const row = element("li");
     const status = element("span","benchmark-status",benchmarkLabels[state]);
     status.dataset.state = state;
     row.dataset.state = state;
-    row.append(status,element("span","",title));
+    const objective = element("span","",title);
+    const phase = phaseName(publishedPhases.issues,issue);
+    if (phase) objective.append(element("small","objective-phase",phase));
+    row.append(status,objective);
     return row;
   }));
 }
@@ -609,6 +622,8 @@ async function loadProgress() {
     if (!response.ok) return;
     const data = await response.json();
     const writingCount = questsInCategory("Writing").length;
+    const previousProjectPhases = JSON.stringify(publishedPhases.projects);
+    publishedPhases = data._phases || {projects:{}, issues:{}};
     publishedProgress = Object.fromEntries(quests.flatMap(quest=>{
       if (isLocked(quest)) return [];
       const rows = data[quest.id];
@@ -618,18 +633,27 @@ async function loadProgress() {
     }));
     renderFeatured();
     renderGraveyard();
-    if (questsInCategory("Writing").length !== writingCount) renderQuests();
+    if (questsInCategory("Writing").length !== writingCount ||
+        JSON.stringify(publishedPhases.projects) !== previousProjectPhases) renderQuests();
     else for (const [quest,container] of visibleProgress) renderProgressSummary(quest,container);
-    if (currentQuest && currentQuest !== graveyardRequest && dialog.open && !isLocked(currentQuest)) renderBenchmarks(currentQuest);
+    if (currentQuest && currentQuest !== graveyardRequest && dialog.open && !isLocked(currentQuest)) {
+      renderQuestMetadata(currentQuest);
+      renderBenchmarks(currentQuest);
+    }
   } catch {
     // The embedded milestones also work from a standalone file or release archive.
   }
+}
+function renderQuestMetadata(quest) {
+  const status = isExpired(quest) ? "Graveyard · Expired" : isBuried(quest) ? "Graveyard" : quest.category;
+  const phase = phaseName(publishedPhases.projects,quest.id);
+  byId("dialog-meta").textContent = [status,phase].filter(Boolean).join(" · ");
 }
 function openQuest(quest) {
   currentQuest = quest;
   const locked = isLocked(quest);
   byId("dialog-title").textContent = quest.title;
-  byId("dialog-meta").textContent = isExpired(quest) ? "Graveyard · Expired" : isBuried(quest) ? "Graveyard" : quest.category;
+  renderQuestMetadata(quest);
   byId("locked-panel").hidden = !locked;
   byId("public-details").hidden = locked;
   byId("writers-room").hidden = quest.id !== "jar-jar";
