@@ -266,6 +266,8 @@ const quests = [
     task:"Read one scene and mark where you first want to know what happens next.", result:"A reaction in a text message is plenty. Ask Jacob for a scene and he’ll send one over." },
   { id:"exit-notes", icon:"🗝️", category:"Games", title:"Liminal Language: Exit Notes", description:"A horror game where reading the room is how you get out.", minutes:15,
     task:"Try one paper puzzle and say which clue you trusted first.", result:"Ask Jacob for a puzzle. Send back your first guess and the clue that led you there." },
+  { id:"quarterly-tilt", icon:"🪩", category:"Games", title:"Quarterly Tilt", phase:"Design Phase", minutes:10,
+    task:"Pitch one ridiculous business decision the pinball company could make.", result:"Tell me what the company does and what the player notices at the table." },
   { id:"convergence", icon:"⚡", category:"Games", title:"Project Convergence", buried:true, minutes:10,
     task:"Pitch one machine that turns one kind of energy into another, and give it a downside.", result:"A sentence or a quick sketch is enough. What goes in, what comes out, and what makes it tricky to run?" },
   { id:"furby", icon:"🎛️", category:"Lagniappe", title:"Instrumental Vocoder Furby", description:"Turn a Furby into a playable voice instrument.", minutes:10,
@@ -317,6 +319,13 @@ const projectDetails = {
     ],
     topics:["Clue","Item","Room","Level","Monster","Writing","Atmosphere","Game mechanic"],
     prompt:"Suggest anything you’d want to find, fear, read, or do in the game. An item, a scrap of text, or a whole level all fit."
+  },
+  "quarterly-tilt":{
+    why:"I wanted to see how far I could push the joke of an arcade game turning into the business that runs it.",
+    synopsis:"A space-themed pinball game that turns into a corporate tycoon satire. The same table you play on becomes the product you’re expected to squeeze for revenue.",
+    benchmarks:[["done","Sketch the shift from space pinball to running the company."],["next","Outline the first playable table and the first business decision."]],
+    topics:["Pinball table","Business decisions","Satire"],
+    prompt:"What’s one absurd change a company would make to a pinball table to hit its quarterly numbers?"
   },
   "convergence":{
     why:"I wanted to make a factory game where energy is the thing you route, store, and transform. I like the idea that two very different setups could be trying to push energy toward the same point.",
