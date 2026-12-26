@@ -675,7 +675,7 @@ function renderQuestMetadata(quest) {
   const phase = phaseName(publishedPhases.projects,quest.id) || quest.phase;
   byId("dialog-meta").textContent = [status,phase].filter(Boolean).join(" · ");
 }
-const voteEndpoint = "";
+const voteEndpoint = "https://script.google.com/macros/s/AKfycbzycjeOBJ7bjjtBmSsNmJ_b-TnTzdx_-jTGhRpOQAoVyrlEshcmLzsNSArHanolzr6cww/exec";
 const voteOptions = [
   ["up","👍","Like this idea (+1)"],
   ["heart","❤️","I’d love to see this (+2)"],
