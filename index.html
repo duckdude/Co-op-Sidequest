@@ -278,7 +278,7 @@ const quests = [
     task:"Name one thing a local bottle-recycling program would have to do to earn your trust.", result:"A quick reaction based on your experience with local recycling is enough." },
   { id:"humidity-moisturizer", icon:"💧", category:"Chemistry", title:"Humidity-Adaptive Moisturizer", minutes:10,
     task:"Tell me what you’d want a moisturizer to feel like when you go from muggy air into air conditioning.", result:"A sentence about how ordinary lotion behaves for you in those two settings is plenty." },
-  { id:"polylogue-watch-party", category:"Tools", title:"Polylogue Watch Party", buried:true },
+  { id:"polylogue-watch-party", category:"Tools", title:"Watch Party", buried:true },
   { id:"freaky-deaky-costume", category:"Builds", title:"Freaky Deaky Costume", buried:true }
 ];
 const projectDetails = {
@@ -383,15 +383,14 @@ const projectDetails = {
     revivalPrompt:"Have an idea for the arm sleeve or a lightweight way to make the vents work? A sketch or a quick suggestion is plenty."
   },
   "polylogue-watch-party":{
-    why:"I want to open up an AI-assisted investigation and see which ideas were on the table, what changed, and what's still unresolved. A chat log buries all that.",
-    synopsis:"Polylogue is a local TypeScript workspace, with Lisp-style commands, for thinking you can inspect. Ideas are linked objects: claims, questions, objections, contradictions. Roles like Skeptic and Builder propose changes, and nothing counts until it's judged. Every step is logged, so you can rewind and see why something changed. It's also the engine under Machine Gothic, where an AI watches a story and you see its understanding shift.",
+    why:"Can an LLM get \"scared\" watching a horror movie with you? I want to find out.",
+    synopsis:"You and a local AI follow the same story. You get the scene. It gets events, evidence and limits. You can see what it notices, what it says, and what it keeps to itself. Sometimes it has to act, and what it spends is gone for good. Polylogue runs underneath and records it all. I call this genre Machine Gothic.",
     benchmarks:[
-      ["done","Core engine: custom roles, accept/reject, confidence tracking, replay."],
-      ["done","Local AI models through Ollama."],
-      ["done","Browser screening room for replaying what the AI noticed, said and worked through."],
-      ["done","First story fork where the AI's choice has a permanent cost."],
-      ["next","Live screenings, with friends able to post comments."],
-      ["next","Branch from an earlier point and compare paths."]
+      ["done","A short test scene, \"Corridor 12\", with a choice that has a permanent cost."],
+      ["done","Local AI viewers and a browser screening room for replays."],
+      ["next","See what a real model does when its choices run out."],
+      ["next","Watch live and comment together."],
+      ["next","Turn the test scene into something that scares people too."]
     ],
     topics:["Talk it through","What clicked","Where I got lost","What a demo could show"],
     revivalPrompt:"Ask me to talk it through. Then tell me what clicked, where I lost you, or how you’d describe it to someone else."
