@@ -102,6 +102,10 @@ dialog::backdrop { background: #2526176b; }
 .dialog-top h2 { color: var(--green); font-size: clamp(1.55rem, 5vw, 2.25rem); line-height: 1.12; font-weight: 400; }
 .dialog-meta { color: var(--muted); font-size: .88rem; margin-top: 2px; }
 .close { min-width: 43px; min-height: 43px; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px; }
+.vote-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.vote-buttons .button { width: 44px; height: 44px; padding: 0; font: 600 1.25rem/1 system-ui, sans-serif; }
+.vote-buttons .button[aria-pressed="true"] { background: var(--wash); border: 2px solid var(--green); }
+#vote-note { margin-top: 6px; }
 .detail-section { border-bottom: 1px solid var(--rule); padding-bottom: 10px; margin-bottom: 10px; }
 .detail-section h3, .notes-title, .locked-panel h3 { color: var(--green); font-size: 1.11rem; font-weight: 400; margin-bottom: 4px; }
 .dialog-copy { font-size: .96rem; }
@@ -215,6 +219,13 @@ textarea { display: block; min-height: 81px; resize: vertical; }
 </details>
 <p class="detail-section" id="writers-room" hidden><a href="https://docs.google.com/document/d/1ugORBPocZ4Gs473arMk0WvP4fHh8AXHXP-Snc_71Xyg/edit" class="button" target="_blank" rel="noopener noreferrer">Open Writers’ Room</a> <span class="meta">Google Drive · invited readers</span></p>
 <p class="detail-section" id="costume-design" hidden><a href="https://drive.google.com/drive/folders/13CZV3USHe_sGHvtPnE3Lynm0USCBxvtQ" class="button" target="_blank" rel="noopener noreferrer">View the original costume design</a> <span class="meta">Google Drive</span></p>
+<section class="detail-section" id="vote-panel" aria-labelledby="vote-title" hidden>
+<h3 id="vote-title">React to this project</h3>
+<div id="vote-buttons" class="vote-buttons" role="group" aria-label="Project reactions"></div>
+<p id="vote-tally" class="message"></p>
+<p id="vote-status" class="message" role="status"></p>
+<button type="button" class="button" id="vote-note" hidden>Say what confused you</button>
+</section>
 <section class="detail-section" id="progress-panel" aria-labelledby="progress-title"><h3 id="progress-title">Objectives</h3><ul id="benchmarks" class="benchmarks"></ul></section>
 <section aria-labelledby="notes-title"><h3 id="notes-title" class="notes-title">Leave a note</h3>
 <p id="note-prompt" class="dialog-copy"></p>
@@ -664,6 +675,86 @@ function renderQuestMetadata(quest) {
   const phase = phaseName(publishedPhases.projects,quest.id) || quest.phase;
   byId("dialog-meta").textContent = [status,phase].filter(Boolean).join(" · ");
 }
+const voteEndpoint = "";
+const voteOptions = [
+  ["up","👍","Like this idea (+1)"],
+  ["heart","❤️","I’d love to see this (+2)"],
+  ["down","👎","I’d pass (−1)"],
+  ["angry","😠","Strong negative reaction (−2)"],
+  ["wut","?","I don’t understand this yet (no points)"]
+];
+const voteButtons = new Map();
+let voteKey = new URLSearchParams(location.hash.slice(1)).get("vote") || "";
+if (/^[a-f0-9]{64}$/.test(voteKey)) {
+  try { localStorage.setItem("side-quest-voter",voteKey); } catch {}
+  history.replaceState(null,"",location.pathname+location.search);
+} else {
+  try { voteKey = localStorage.getItem("side-quest-voter") || ""; } catch {}
+}
+let voteRequestId = 0;
+let voteState = null;
+
+function renderVote(state, status) {
+  voteState = state;
+  for (const [reaction,button] of voteButtons) {
+    button.disabled = !state?.invited;
+    button.setAttribute("aria-pressed",String(state?.own === reaction));
+  }
+  byId("vote-tally").textContent = state ?
+    `Score ${state.score > 0 ? "+" : ""}${state.score} · ${state.counts.wut} need clarification` : "";
+  byId("vote-status").textContent = status;
+  byId("vote-note").hidden = state?.own !== "wut";
+}
+
+async function requestVote(project, action, reaction) {
+  const options = {credentials:"omit",cache:"no-store",signal:AbortSignal.timeout(12000)};
+  const endpoint = new URL(voteEndpoint);
+  if (voteKey || action === "save") {
+    options.method = "POST";
+    options.body = JSON.stringify({project,action,reaction,key:voteKey});
+  } else {
+    endpoint.searchParams.set("project",project);
+  }
+  const response = await fetch(endpoint,options);
+  if (!response.ok) throw new Error("Vote request failed");
+  return response.json();
+}
+
+async function loadQuestVote(quest) {
+  const id = ++voteRequestId;
+  const hidden = isLocked(quest) || quest === graveyardRequest;
+  byId("vote-panel").hidden = hidden;
+  renderVote(null,hidden ? "" : voteEndpoint ? "Loading reactions…" : "Invite-only voting is being set up.");
+  if (hidden || !voteEndpoint) return;
+  try {
+    const state = await requestVote(quest.id,"read");
+    if (!state.ok) throw new Error("Vote request failed");
+    if (id === voteRequestId) renderVote(state,state.invited ? "One reaction per project. Tap again to remove it." : "Use your private invite link to vote.");
+  } catch {
+    if (id === voteRequestId) renderVote(null,"Reactions are temporarily unavailable.");
+  }
+}
+
+async function saveQuestVote(reaction) {
+  const previous = voteState;
+  if (!previous?.invited) return;
+  const id = ++voteRequestId;
+  const project = currentQuest.id;
+  renderVote(null,"Saving reaction…");
+  try {
+    const state = await requestVote(project,"save",previous.own === reaction ? null : reaction);
+    if (id !== voteRequestId) return;
+    if (state.error === "invite") {
+      renderVote({...previous,invited:false,own:null},"This invite is no longer active.");
+      return;
+    }
+    if (!state.ok) throw new Error("Vote was not saved");
+    renderVote(state,state.own ? "Reaction saved." : "Reaction removed.");
+  } catch {
+    if (id === voteRequestId) renderVote(previous,"Couldn’t save your reaction. Try again.");
+  }
+}
+
 function openQuest(quest) {
   currentQuest = quest;
   const locked = isLocked(quest);
@@ -680,6 +771,7 @@ function openQuest(quest) {
     fillPublicDetails(quest);
   }
   if (!dialog.open) dialog.showModal();
+  loadQuestVote(quest);
   dialog.scrollTop = 0;
 }
 function fillPublicDetails(quest) {
@@ -779,6 +871,21 @@ function refreshDeadlineOnNewDay() {
 }
 document.addEventListener("visibilitychange", refreshDeadlineOnNewDay);
 setInterval(refreshDeadlineOnNewDay, 30000);
+for (const [reaction,icon,label] of voteOptions) {
+  const button = element("button","button",icon);
+  button.type = "button";
+  button.title = label;
+  button.setAttribute("aria-label",label);
+  button.addEventListener("click",()=>saveQuestVote(reaction));
+  voteButtons.set(reaction,button);
+  byId("vote-buttons").append(button);
+}
+byId("vote-note").addEventListener("click",()=>{
+  if (activeAction.id !== "Project note") chooseAction(actions[0]);
+  if (!topic.value || topic.value === "Revival idea") topic.value = "Needs clarification";
+  handleDraftInput();
+  message.focus();
+});
 if (linkedQuest) openQuest(linkedQuest);
 loadProgress();
 </script>
