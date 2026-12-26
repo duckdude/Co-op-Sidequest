@@ -278,6 +278,8 @@ const quests = [
     task:"Name one thing a local bottle-recycling program would have to do to earn your trust.", result:"A quick reaction based on your experience with local recycling is enough." },
   { id:"humidity-moisturizer", icon:"💧", category:"Chemistry", title:"Humidity-Adaptive Moisturizer", minutes:10,
     task:"Tell me what you’d want a moisturizer to feel like when you go from muggy air into air conditioning.", result:"A sentence about how ordinary lotion behaves for you in those two settings is plenty." },
+  { id:"the-troop", icon:"🎥", category:"Video", title:"The Troop", phase:"Design Phase", minutes:10,
+    task:"Suggest one kind of chimpanzee interaction that could anchor a short episode.", result:"A sentence about the interaction you’d want to follow is enough." },
   { id:"polylogue-watch-party", category:"Video", title:"Watch Party", buried:true },
   { id:"freaky-deaky-costume", category:"Builds", title:"Freaky Deaky Costume", buried:true }
 ];
@@ -382,6 +384,13 @@ const projectDetails = {
     topics:["Hoodie","Cybernetic arm","Fans and vents","Comfort on the dance floor"],
     revivalPrompt:"Have an idea for the arm sleeve or a lightweight way to make the vents work? A sketch or a quick suggestion is plenty."
   },
+  "the-troop":{
+    why:"I wanted to see if real chimpanzee footage could make for a Game of Thrones-style show, with alliances, rivalries, and shifting power told across episodes.",
+    synopsis:"An episodic show built from real chimpanzee footage. Each episode follows recognizable members of the troop and uses the pacing of a political drama to bring their social lives into focus. It’s in early planning, starting with a short pilot.",
+    benchmarks:[["next","Choose footage for a short pilot and outline the first story."]],
+    topics:["Footage","Episode ideas","Chimpanzee behavior","Narration"],
+    prompt:"Suggest a moment you’d want to follow, or tell me how you’d narrate a scene while keeping clear what we actually saw."
+  },
   "polylogue-watch-party":{
     why:"Can an LLM get \"scared\" watching a horror movie with you? I want to find out.",
     synopsis:"You and a local AI follow the same story. You get the scene. It gets events, evidence and limits. You can see what it notices, what it says, and what it keeps to itself. Sometimes it has to act, and what it spends is gone for good. Polylogue runs underneath and records it all. I call this genre Machine Gothic.",
@@ -477,7 +486,7 @@ function renderFeatured() {
   const days = when ? Math.round((when - Date.UTC(today.year,today.month-1,today.day))/86400000) : null;
   panel.classList.toggle("urgent",days !== null && days >= 0 && days <= 14);
   const dateStatus = deadlineCompleted(quest) ? "Completed" : days === null ? "Featured quest" : days < 0 ? "Target date passed" : days === 0 ? "🔥 Target today" : days <= 14 ? "🔥 Coming up" : "Featured quest";
-  const phase = phaseName(publishedPhases.projects,quest.id);
+  const phase = phaseName(publishedPhases.projects,quest.id) || quest.phase;
   info.append(element("p","label",[dateStatus,phase].filter(Boolean).join(" · ")),element("h2","",quest.title),element("p","",quest.description));
   if (when) {
     const deadline = element("p","deadline",quest.dateLabel+" · ");
@@ -514,7 +523,7 @@ function renderQuests() {
     icon.setAttribute("aria-hidden","true");
     if (locked) icon.append(element("span","padlock"));
     const context = element("div");
-    const phase = phaseName(publishedPhases.projects,quest.id);
+    const phase = phaseName(publishedPhases.projects,quest.id) || quest.phase;
     const metadata = locked ? quest.category : [quest.category,phase,`~${quest.minutes} min task`].filter(Boolean).join(" · ");
     context.append(element("h3","",quest.title),element("p","meta",metadata));
     if (quest.date) {
@@ -652,7 +661,7 @@ async function loadProgress() {
 }
 function renderQuestMetadata(quest) {
   const status = isExpired(quest) ? "Graveyard · Expired" : isBuried(quest) ? "Graveyard" : quest.category;
-  const phase = phaseName(publishedPhases.projects,quest.id);
+  const phase = phaseName(publishedPhases.projects,quest.id) || quest.phase;
   byId("dialog-meta").textContent = [status,phase].filter(Boolean).join(" · ");
 }
 function openQuest(quest) {
