@@ -426,7 +426,10 @@ function isExpired(quest) {
   return Boolean(deadline && chicagoDay() >= deadline.expiresOn && !deadlineCompleted(quest));
 }
 const isBuried = quest => quest.buried || isExpired(quest);
-const boardQuests = quests.filter(quest=>quest.id!==featuredId && !quest.buried);
+function questsInCategory(filter) {
+  return quests.filter(quest=>!isBuried(quest) &&
+    (filter === "All" ? quest.id !== featuredId : quest.category === filter));
+}
 const graveyardRequest = {id:"graveyard",title:"Graveyard",buried:true};
 const titleOrder = new Intl.Collator("en");
 const sortProjects = {
@@ -452,7 +455,7 @@ function questButton(quest) {
 function renderFeatured() {
   const quest = quests.find(item=>item.id===featuredId);
   byId("featured").replaceChildren();
-  if (!quest || isBuried(quest)) return;
+  if (category !== "All" || !quest || isBuried(quest)) return;
   const panel = element("article","feature");
   const info = element("div");
   const when = quest.date ? new Date(quest.date+"T00:00:00Z") : null;
@@ -483,7 +486,7 @@ function renderProgressSummary(quest,container) {
   container.replaceChildren(element("span","",`${completed}/${rows.length} complete`),progress);
 }
 function renderQuests() {
-  const list = boardQuests.filter(quest=>category==="All" || quest.category===category);
+  const list = questsInCategory(category);
   const compare = sortProjects[byId("sort").value];
   if (compare) list.sort(compare);
   const visible = expanded ? list : list.slice(0,defaultLimit);
@@ -498,6 +501,13 @@ function renderQuests() {
     const context = element("div");
     const metadata = locked ? quest.category : `${quest.category} · ~${quest.minutes} min task`;
     context.append(element("h3","",quest.title),element("p","meta",metadata));
+    if (quest.date) {
+      const date = element("time","",displayDate.format(new Date(quest.date+"T00:00:00Z")));
+      date.dateTime = quest.date;
+      const deadline = element("p","meta",quest.dateLabel+" · ");
+      deadline.append(date);
+      context.append(deadline);
+    }
     main.append(icon,context);
     const progress = element("div","progress-mini");
     if (locked) {
@@ -509,12 +519,17 @@ function renderQuests() {
     card.append(main,progress,questButton(quest));
     return card;
   }));
-  byId("count").textContent = `${visible.length} of ${list.length} open-ended projects`;
+  const projectLabel = category === "All" ? "open-ended projects" : "projects";
+  byId("count").textContent = `${visible.length} of ${list.length} ${projectLabel}`;
   const more = byId("more");
   more.hidden = list.length <= defaultLimit;
   more.textContent = expanded ? "Fewer projects ↑" : "More projects ↓";
   more.setAttribute("aria-expanded",String(expanded));
-  for (const filter of byId("filters").children) filter.setAttribute("aria-pressed",String(filter.dataset.category===category));
+  for (const filter of byId("filters").children) {
+    const filterCategory = filter.dataset.category;
+    filter.setAttribute("aria-pressed",String(filterCategory===category));
+    filter.querySelector(".facet-count").textContent = questsInCategory(filterCategory).length;
+  }
 }
 function renderGraveyard() {
   const list = byId("buried-projects");
@@ -593,6 +608,7 @@ async function loadProgress() {
     const response = await fetch("./progress.json",{cache:"no-cache"});
     if (!response.ok) return;
     const data = await response.json();
+    const writingCount = questsInCategory("Writing").length;
     publishedProgress = Object.fromEntries(quests.flatMap(quest=>{
       if (isLocked(quest)) return [];
       const rows = data[quest.id];
@@ -602,7 +618,8 @@ async function loadProgress() {
     }));
     renderFeatured();
     renderGraveyard();
-    for (const [quest,container] of visibleProgress) renderProgressSummary(quest,container);
+    if (questsInCategory("Writing").length !== writingCount) renderQuests();
+    else for (const [quest,container] of visibleProgress) renderProgressSummary(quest,container);
     if (currentQuest && currentQuest !== graveyardRequest && dialog.open && !isLocked(currentQuest)) renderBenchmarks(currentQuest);
   } catch {
     // The embedded milestones also work from a standalone file or release archive.
@@ -671,12 +688,12 @@ async function copyText(value, kind, status = feedback) {
 }
 for (const item of categories) {
   const button = element("button","filter");
-  const total = item==="All" ? boardQuests.length : boardQuests.filter(quest=>quest.category===item).length;
+  const total = questsInCategory(item).length;
   if (item === "Tools" && total === 0) continue;
   button.dataset.category = item;
   button.append(element("span","",item),element("span","facet-count",total));
   button.type = "button";
-  button.addEventListener("click",()=>{ category = item; expanded = false; renderQuests(); });
+  button.addEventListener("click",()=>{ category = item; expanded = false; renderFeatured(); renderQuests(); });
   byId("filters").append(button);
 }
 for (const action of actions) {
@@ -717,6 +734,7 @@ function refreshDeadlineOnNewDay() {
   if (day === renderedDay) return;
   renderedDay = day;
   renderFeatured();
+  renderQuests();
   renderGraveyard();
   loadProgress();
 }
