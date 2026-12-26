@@ -1,6 +1,8 @@
 name: Publish Side Quest board
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
   push:
     branches: [main]
     paths:
@@ -25,27 +27,42 @@ jobs:
         github.event.label.name == 'public-progress' ||
         contains(github.event.issue.labels.*.name, 'public-progress'))
     runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.snapshot.outputs.publish }}
     permissions:
       contents: read
       issues: read
     steps:
       - uses: actions/checkout@v4
       - name: Build the static site and public progress snapshot
+        id: snapshot
         env:
           GH_TOKEN: ${{ github.token }}
+          PROJECT_PHASE_READ_TOKEN: ${{ secrets.PROJECT_PHASE_READ_TOKEN }}
         run: |
           set -o pipefail
+          if [[ "$GITHUB_EVENT_NAME" == schedule && -z "$PROJECT_PHASE_READ_TOKEN" ]]; then
+            exit 0
+          fi
           mkdir -p _site
           cp index.html .nojekyll _site/
           cp -r assets _site/
           gh api --paginate --slurp \
             "repos/${GITHUB_REPOSITORY}/issues?state=all&labels=public-progress&per_page=100" \
             | python3 tools/build_progress.py _site/progress.json
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]] &&
+              curl -fsS --max-time 10 "https://duckdude.github.io/Co-op-Sidequest/progress.json?run=${GITHUB_RUN_ID}" -o "$RUNNER_TEMP/progress.json" &&
+              cmp -s "$RUNNER_TEMP/progress.json" _site/progress.json; then
+            exit 0
+          fi
+          echo "publish=true" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v4
+        if: steps.snapshot.outputs.publish == 'true'
         with:
           path: _site
   deploy:
     needs: build
+    if: needs.build.outputs.publish == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write
