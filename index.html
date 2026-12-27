@@ -219,6 +219,18 @@ textarea { display: block; min-height: 81px; resize: vertical; }
 </details>
 <p class="detail-section" id="writers-room" hidden><a href="https://docs.google.com/document/d/1ugORBPocZ4Gs473arMk0WvP4fHh8AXHXP-Snc_71Xyg/edit" class="button" target="_blank" rel="noopener noreferrer">Open Writers’ Room</a> <span class="meta">Google Drive · invited readers</span></p>
 <p class="detail-section" id="costume-design" hidden><a href="https://drive.google.com/drive/folders/13CZV3USHe_sGHvtPnE3Lynm0USCBxvtQ" class="button" target="_blank" rel="noopener noreferrer">View the original costume design</a> <span class="meta">Google Drive</span></p>
+<section class="detail-section" id="revival-controls" aria-label="Revive this project" hidden>
+<button class="button primary" type="button" id="revive-project" disabled>Revive project</button>
+<p class="message" id="revive-access"></p>
+<div id="revive-confirmation" hidden>
+<p id="revive-question"></p>
+<div class="utilities">
+<button class="button primary" type="button" id="revive-confirm">Confirm revival</button>
+<button class="button" type="button" id="revive-cancel">Cancel</button>
+</div>
+</div>
+</section>
+<p id="revive-result" class="message" role="status"></p>
 <section class="detail-section" id="vote-panel" aria-labelledby="vote-title" hidden>
 <h3 id="vote-title">React to this project</h3>
 <div id="vote-buttons" class="vote-buttons" role="group" aria-label="Project reactions"></div>
@@ -464,11 +476,12 @@ function deadlineCompleted(quest) {
   const deadline = questDeadlines[quest.id];
   return Boolean(deadline && publishedProgress[quest.id]?.some(([status, , issue])=>status==="done" && issue===deadline.issue));
 }
+let revivedProjects = new Set();
 function isExpired(quest) {
   const deadline = questDeadlines[quest.id];
-  return Boolean(deadline && chicagoDay() >= deadline.expiresOn && !deadlineCompleted(quest));
+  return Boolean(!revivedProjects.has(quest.id) && deadline && chicagoDay() >= deadline.expiresOn && !deadlineCompleted(quest));
 }
-const isBuried = quest => quest.buried || isExpired(quest);
+const isBuried = quest => (quest.buried && !revivedProjects.has(quest.id)) || isExpired(quest);
 function questsInCategory(filter) {
   return quests.filter(quest=>!isBuried(quest) &&
     (filter === "All" ? quest.id !== featuredId : quest.category === filter));
@@ -544,7 +557,7 @@ function renderQuests() {
     if (locked) icon.append(element("span","padlock"));
     const context = element("div");
     const phase = phaseName(publishedPhases.projects,quest.id) || quest.phase;
-    const metadata = locked ? quest.category : [quest.category,phase,`~${quest.minutes} min task`].filter(Boolean).join(" · ");
+    const metadata = locked ? quest.category : [quest.category,phase,quest.minutes && `~${quest.minutes} min task`].filter(Boolean).join(" · ");
     context.append(element("h3","",quest.title),element("p","meta",metadata));
     if (quest.date) {
       const date = element("time","",displayDate.format(new Date(quest.date+"T00:00:00Z")));
@@ -573,7 +586,9 @@ function renderQuests() {
   for (const filter of byId("filters").children) {
     const filterCategory = filter.dataset.category;
     filter.setAttribute("aria-pressed",String(filterCategory===category));
-    filter.querySelector(".facet-count").textContent = questsInCategory(filterCategory).length;
+    const count = questsInCategory(filterCategory).length;
+    filter.querySelector(".facet-count").textContent = count;
+    filter.hidden = (filterCategory === "Tools" || filterCategory === "Video") && count === 0;
   }
 }
 function renderGraveyard() {
@@ -713,12 +728,13 @@ function renderVote(state, status) {
     `Score ${state.score > 0 ? "+" : ""}${state.score} · ${state.counts.wut} need clarification` : "";
   byId("vote-status").textContent = status;
   byId("vote-note").hidden = state?.own !== "wut";
+  renderRevivalControls();
 }
 
 async function requestVote(project, action, reaction) {
   const options = {credentials:"omit",cache:"no-store",signal:AbortSignal.timeout(12000)};
   const endpoint = new URL(voteEndpoint);
-  if (voteKey || action === "save") {
+  if (voteKey || action !== "read") {
     options.method = "POST";
     options.body = JSON.stringify({project,action,reaction,key:voteKey});
   } else {
@@ -764,8 +780,83 @@ async function saveQuestVote(reaction) {
   }
 }
 
+let revivalReadVersion = 0;
+let revivalPending = false;
+
+function renderRevivalControls() {
+  const quest = currentQuest;
+  const available = quest && quest !== graveyardRequest && !isLocked(quest) && isBuried(quest);
+  byId("revival-controls").hidden = !available;
+  byId("revive-project").disabled = !voteState?.canRevive || revivalPending;
+  byId("revive-confirm").disabled = !voteState?.canRevive || revivalPending;
+  byId("revive-cancel").disabled = revivalPending;
+  byId("revive-access").textContent = !available || voteState?.canRevive ? "" :
+    voteState ? (voteState.invited ? "This project is unavailable to revive." : "Use your private invite link to revive this project.") :
+    "Checking your invite…";
+}
+
+function applyRevivalSnapshot(ids) {
+  if (!Array.isArray(ids)) return;
+  const next = new Set(quests.filter(quest=>ids.includes(quest.id) && !isLocked(quest)).map(quest=>quest.id));
+  if (next.size === revivedProjects.size && [...next].every(id=>revivedProjects.has(id))) return;
+  const wasBuried = currentQuest && isBuried(currentQuest);
+  revivedProjects = next;
+  renderFeatured();
+  renderQuests();
+  renderGraveyard();
+  if (dialog.open && currentQuest && wasBuried !== isBuried(currentQuest)) {
+    renderQuestMetadata(currentQuest);
+    fillPublicDetails(currentQuest);
+    renderRevivalControls();
+  }
+}
+
+async function loadRevivalSnapshot() {
+  if (!voteEndpoint || document.hidden || revivalPending) return;
+  const id = ++revivalReadVersion;
+  try {
+    const endpoint = new URL(voteEndpoint);
+    endpoint.searchParams.set("action","revivals");
+    const response = await fetch(endpoint,{credentials:"omit",cache:"no-store",signal:AbortSignal.timeout(12000)});
+    if (!response.ok) return;
+    const state = await response.json();
+    if (id === revivalReadVersion && state.ok) applyRevivalSnapshot(state.revived);
+  } catch { /* Retain the last confirmed board state if the endpoint is unavailable. */ }
+}
+
+async function confirmProjectRevival() {
+  if (!voteState?.canRevive || revivalPending || !isBuried(currentQuest)) return;
+  const quest = currentQuest;
+  revivalPending = true;
+  ++revivalReadVersion;
+  renderRevivalControls();
+  byId("revive-result").textContent = "Reviving project…";
+  try {
+    const state = await requestVote(quest.id,"revive");
+    if (!state.ok || !state.revived?.includes(quest.id)) throw new Error("Revival failed");
+    if (dialog.open && currentQuest === quest) {
+      category = quest.category;
+      expanded = false;
+    }
+    applyRevivalSnapshot(state.revived);
+    if (dialog.open && currentQuest === quest) {
+      byId("revive-result").textContent = `${quest.title} is back under ${quest.category}.`;
+      dialog.querySelector(".close").focus();
+    }
+  } catch {
+    if (dialog.open && currentQuest === quest) byId("revive-result").textContent = "Couldn’t revive this project. Try again with an active invite.";
+  } finally {
+    revivalPending = false;
+    renderRevivalControls();
+    loadRevivalSnapshot();
+  }
+}
+
 function openQuest(quest) {
   currentQuest = quest;
+  byId("revive-result").textContent = "";
+  byId("revive-confirmation").hidden = true;
+  byId("revive-project").hidden = false;
   const locked = isLocked(quest);
   byId("dialog-title").textContent = quest.title;
   renderQuestMetadata(quest);
@@ -799,6 +890,7 @@ function fillPublicDetails(quest) {
   byId("handoff-feedback").textContent = "";
   const buried = isBuried(quest);
   byId("actions").hidden = Boolean(buried);
+  byId("actions").querySelector('[data-action="Try a quest"]').hidden = !quest.task;
   byId("notes-title").textContent = buried ? "Revive?" : "Leave a note";
   byId("note-prompt").textContent = buried ?
     (isGeneralRevival ? "Name the shelved idea and tell me what would make you want to see it come back." :
@@ -829,7 +921,6 @@ async function copyText(value, kind, status = feedback) {
 for (const item of categories) {
   const button = element("button","filter");
   const total = questsInCategory(item).length;
-  if ((item === "Tools" || item === "Video") && total === 0) continue;
   button.dataset.category = item;
   button.append(element("span","",item),element("span","facet-count",total));
   button.type = "button";
@@ -839,6 +930,7 @@ for (const item of categories) {
 for (const action of actions) {
   const button = element("button","button",action.id);
   button.type = "button";
+  button.dataset.action = action.id;
   button.addEventListener("click",()=>chooseAction(action));
   byId("actions").append(button);
 }
@@ -895,6 +987,21 @@ byId("vote-note").addEventListener("click",()=>{
   handleDraftInput();
   message.focus();
 });
+byId("revive-project").addEventListener("click",()=>{
+  byId("revive-question").textContent = `Move ${currentQuest.title} back to ${currentQuest.category} for everyone?`;
+  byId("revive-confirmation").hidden = false;
+  byId("revive-project").hidden = true;
+  byId("revive-confirm").focus();
+});
+byId("revive-cancel").addEventListener("click",()=>{
+  byId("revive-confirmation").hidden = true;
+  byId("revive-project").hidden = false;
+  byId("revive-project").focus();
+});
+byId("revive-confirm").addEventListener("click",confirmProjectRevival);
+document.addEventListener("visibilitychange",loadRevivalSnapshot);
+setInterval(loadRevivalSnapshot,60000);
+loadRevivalSnapshot();
 if (linkedQuest) openQuest(linkedQuest);
 loadProgress();
 </script>
