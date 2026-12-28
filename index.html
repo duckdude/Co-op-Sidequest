@@ -125,9 +125,7 @@ dialog::backdrop { background: #2526176b; }
 .benchmark-status[data-state="doing"] { color: var(--urgent); }
 .objective-phase { color: var(--green); font-size: .88em; }
 .objective-phase { display: block; }
-.dialog-actions, .utilities { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
-.dialog-actions .button[aria-pressed="true"] { background: var(--wash); border-color: var(--green); }
-.field-label { display: block; font-size: .9rem; margin: 8px 0 3px; }
+.utilities { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
 .message, #feedback, .handoff-feedback { color: var(--muted); font-size: .86rem; }
 input, textarea { width: 100%; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper); font-size: 1rem; }
 textarea { display: block; min-height: 81px; resize: vertical; }
@@ -446,7 +444,7 @@ textarea { display: block; min-height: 81px; resize: vertical; }
 <div class="facets"><p class="filter-heading" id="filter-heading">Filter by interest</p><div class="filters" id="filters" role="group" aria-labelledby="filter-heading"></div></div>
 <div class="dashboard-body">
 <div class="list-heading"><div><h2 id="other-heading">Projects</h2><p id="count" class="count" role="status"></p></div>
-<label class="sort-control" for="sort">Sort by <select id="sort"><option value="board">Board order</option><option value="title">A–Z</option><option value="effort">Quickest task</option></select></label></div>
+<label class="sort-control" for="sort">Sort by <select id="sort"><option value="board">Board order</option><option value="title">A–Z</option></select></label></div>
 <div id="quests" class="grid"></div>
 <button id="more" class="button more" type="button" aria-expanded="false" aria-controls="quests">More projects ↓</button>
 </div>
@@ -506,13 +504,8 @@ textarea { display: block; min-height: 81px; resize: vertical; }
 </section>
 <section class="detail-section" id="progress-panel" aria-labelledby="progress-title"><h3 id="progress-title">Objectives</h3><ul id="benchmarks" class="benchmarks"></ul></section>
 <section aria-labelledby="notes-title"><h3 id="notes-title" class="notes-title">Leave a note</h3>
-<p id="note-prompt" class="dialog-copy"></p>
-<div id="actions" class="dialog-actions" role="group" aria-label="How to help"></div>
-<p id="suggestion" class="dialog-copy" hidden></p>
-<div id="topic-field"><label class="field-label" for="topic">Topic (optional)</label><input id="topic" class="topic-input" list="topics" maxlength="120" placeholder="Anything in the project"><datalist id="topics"></datalist></div>
-<label class="field-label" for="message">Your message</label>
 <p id="message-help" class="message"></p>
-<textarea id="message" aria-describedby="message-help" maxlength="2400"></textarea>
+<textarea id="message" aria-labelledby="notes-title" aria-describedby="message-help" maxlength="2400"></textarea>
 </section>
 <div class="utilities"><button class="button primary" id="copy" type="button">Copy message</button><a class="button primary" id="form-link" hidden>Open response form ↗</a><button class="button" id="share" type="button">Copy quest link</button></div>
 </div>
@@ -540,37 +533,22 @@ const responseForm = { url: "", questEntry: "", actionEntry: "", messageEntry: "
 const featuredId = "jar-jar";
 const quests = [
   { id:"jar-jar", icon:"🔥", category:"Writing", title:"Jar Jar script", description:"Veep meets The West Wing in the Galactic Senate. A rookie aide takes a job working for Jar Jar Binks and starts to wonder if the biggest joke in politics is actually the smartest guy in the room.",
-    date:"2027-01-07", dateLabel:"Print-ready target", milestone:"Ahead of FAN EXPO New Orleans", minutes:15,
-    task:"Read one scene and mark where you first want to know what happens next.", result:"A reaction in a text message is plenty. Ask Jacob for a scene and he’ll send one over." },
-  { id:"exit-notes", icon:"🗝️", category:"Games", title:"Liminal Language: Exit Notes", description:"A horror game where reading the room is how you get out.", minutes:15,
-    task:"Try one paper puzzle and say which clue you trusted first.", result:"Ask Jacob for a puzzle. Send back your first guess and the clue that led you there." },
-  { id:"quarterly-tilt", icon:"🪩", category:"Games", title:"Quarterly Tilt", phase:"Design Phase", minutes:10,
-    task:"Pitch one ridiculous business decision the pinball company could make.", result:"Tell me what the company does and what the player notices at the table." },
-  { id:"convergence", icon:"⚡", category:"Games", title:"Project Convergence", buried:true, minutes:10,
-    task:"Pitch one machine that turns one kind of energy into another, and give it a downside.", result:"A sentence or a quick sketch is enough. What goes in, what comes out, and what makes it tricky to run?" },
-  { id:"furby", icon:"🎛️", category:"Lagniappe", title:"Instrumental Vocoder Furby", description:"Turn a Furby into a playable voice instrument.", minutes:10,
-    task:"Pick the best voice for the Furby and give it a name.", result:"Suggest a voice you’d enjoy hearing. A comparison, impression, or short voice note all work." },
-  { id:"polylogue", icon:"⌘", category:"Builds", title:"Polylogue", minutes:10,
-    task:"Pick a situation where two reasonable guesses compete. What would make you change your mind?",
-    result:"Send a short example, or ask me to walk you through how Polylogue would record both possibilities." },
-  { id:"neopia", icon:"🗂️", category:"Research", title:"Project Neopia", description:"An experiment in exploring public records through a nostalgic virtual archive.", minutes:15,
-    task:"Sketch how you’d find a document in a game.", result:"Pick a public record you’d want to find and describe where you’d click first." },
-  { id:"crt", icon:"🕹️", category:"Builds", title:"Pepper’s Ghost CRT Arcade Cabinet", description:"An arcade cabinet with a real CRT and a reflection that makes an image appear to float.", minutes:15,
-    task:"Pick one thing that should appear to float inside the cabinet.", result:"Describe the effect in a sentence. A sketch or a reference picture also works." },
-  { id:"corporate-worldbuilding", icon:"🍔", category:"Lagniappe", title:"McRib Agent Worldbuilding", description:"Corporate chatbot ideas repurposed into fictional institutions and products.", minutes:10,
-    task:"Invent a petty rule for a speeder parking authority.", result:"Send the rule and one sentence on who would hate it most." },
-  { id:"can", icon:"🚘", category:"Builds", title:"Car Data Observer", description:"A project to make a car’s diagnostic data easier to read.", minutes:15,
-    task:"Help pick which of two alert descriptions makes more sense.", result:"Ask Jacob for two sample alerts and explain what you think each one means." },
+    date:"2027-01-07", dateLabel:"Print-ready target", milestone:"Ahead of FAN EXPO New Orleans" },
+  { id:"exit-notes", icon:"🗝️", category:"Games", title:"Liminal Language: Exit Notes", description:"A horror game where reading the room is how you get out." },
+  { id:"quarterly-tilt", icon:"🪩", category:"Games", title:"Quarterly Tilt", phase:"Design Phase" },
+  { id:"convergence", icon:"⚡", category:"Games", title:"Project Convergence", buried:true },
+  { id:"furby", icon:"🎛️", category:"Lagniappe", title:"Instrumental Vocoder Furby", description:"Turn a Furby into a playable voice instrument." },
+  { id:"polylogue", icon:"⌘", category:"Builds", title:"Polylogue" },
+  { id:"neopia", icon:"🗂️", category:"Research", title:"Project Neopia", description:"An experiment in exploring public records through a nostalgic virtual archive." },
+  { id:"crt", icon:"🕹️", category:"Builds", title:"Pepper’s Ghost CRT Arcade Cabinet", description:"An arcade cabinet with a real CRT and a reflection that makes an image appear to float." },
+  { id:"corporate-worldbuilding", icon:"🍔", category:"Lagniappe", title:"McRib Agent Worldbuilding", description:"Corporate chatbot ideas repurposed into fictional institutions and products." },
+  { id:"can", icon:"🚘", category:"Builds", title:"Car Data Observer", description:"A project to make a car’s diagnostic data easier to read." },
   { id:"absurd-computing", category:"Games", title:"Absurd Computing Lab" },
   { id:"monkey-hole", category:"Research", title:"Monkey Hole" },
-  { id:"negative-space", icon:"📻", category:"Builds", title:"ActiMates & Hidden Messages", description:"Explore how a video can carry a signal that an interactive toy could respond to.", minutes:10,
-    task:"Invent one funny cue a toy could respond to during a show.", result:"Send the cue and what you want the toy to do when it hears it." },
-  { id:"mushroom-enzyme", icon:"🍄", category:"Chemistry", title:"Mushroom Enzyme Project", minutes:10,
-    task:"Name one thing a local bottle-recycling program would have to do to earn your trust.", result:"A quick reaction based on your experience with local recycling is enough." },
-  { id:"humidity-moisturizer", icon:"💧", category:"Chemistry", title:"Humidity-Adaptive Moisturizer", minutes:10,
-    task:"Tell me what you’d want a moisturizer to feel like when you go from muggy air into air conditioning.", result:"A sentence about how ordinary lotion behaves for you in those two settings is plenty." },
-  { id:"the-troop", icon:"🎥", category:"Video", title:"The Troop", phase:"Design Phase", minutes:10,
-    task:"Suggest one kind of chimpanzee interaction that could anchor a short episode.", result:"A sentence about the interaction you’d want to follow is enough." },
+  { id:"negative-space", icon:"📻", category:"Builds", title:"ActiMates & Hidden Messages", description:"Explore how a video can carry a signal that an interactive toy could respond to." },
+  { id:"mushroom-enzyme", icon:"🍄", category:"Chemistry", title:"Mushroom Enzyme Project" },
+  { id:"humidity-moisturizer", icon:"💧", category:"Chemistry", title:"Humidity-Adaptive Moisturizer" },
+  { id:"the-troop", icon:"🎥", category:"Video", title:"The Troop", phase:"Design Phase" },
   { id:"polylogue-watch-party", category:"Video", title:"Gothic Horror: Watch Party chat", buried:true },
   { id:"freaky-deaky-costume", category:"Builds", title:"Freaky Deaky Costume", buried:true }
 ];
@@ -584,8 +562,6 @@ const projectDetails = {
       ["doing","Outline the season and work the Free Lanes Accord into the political story."],
       ["next","Draft and polish a copy to bring to FAN EXPO."]
     ],
-    topics:["Tavin Venn","Vessa Korr","Jar Jar","Episode 1","Dialogue","Worldbuilding","Political plot","Ending"],
-    prompt:"Anything in the story is fair game. Pitch a scene, question a character choice, riff on the politics, or point out something that feels off."
   },
   "exit-notes":{
     why:"I saw footage of high school students who couldn’t read. Friends who teach told me they were worried about declining reading skills among older kids. I wanted to make a game that could help kids learn to read without feeling ashamed for struggling.",
@@ -595,29 +571,21 @@ const projectDetails = {
       ["next","Design one room around a complete clue-to-escape sequence."],
       ["next","Build a playable version of that room and watch someone try it."]
     ],
-    topics:["Clue","Item","Room","Level","Monster","Writing","Atmosphere","Game mechanic"],
-    prompt:"Suggest anything you’d want to find, fear, read, or do in the game. An item, a scrap of text, or a whole level all fit."
   },
   "quarterly-tilt":{
     why:"I missed playing Space Cadet pinball, and I thought it’d be funny if getting a high score got you hired by the company that made it.",
     synopsis:"A space-themed pinball game that turns into a corporate tycoon satire. The same table you play on becomes the first product you’re expected to squeeze for revenue.",
     benchmarks:[["done","Sketch the shift from space pinball to running the company."],["next","Outline the first playable table and the first business decision."]],
-    topics:["Pinball table","Business decisions","Satire"],
-    prompt:"What’s one absurd change a company would make to a pinball table to hit its quarterly numbers?"
   },
   "convergence":{
     why:"I saw a YouTube Short that got me wondering whether you could capture the energy concentrated at the tiny point where a crusher makes contact. That turned into a factory game about seeing how much energy you can squeeze into one spot before your equipment gives out. It’s now a roguelike factory builder built around that idea.",
     synopsis:"A 2D factory game about concentrating energy at a single target. You start in a small lab and work your way up to a network of facilities. Each needs a different way to generate, store, or convert energy while dealing with heat and stability.",
     benchmarks:[["done","Define the factory loop around energy conversion and concentration."],["done","Sketch Convergence Lab as a small first version."],["next","Build one playable setup that feeds a convergence target."]],
-    topics:["Energy types","Machines","Storage","Heat","Factory layout","Progression"],
-    prompt:"Pitch a machine, a trade-off, a strange energy source, or a way to make the factory click."
   },
   "polylogue":{
     why:"The competing voices in Disco Elysium got me thinking about a tool that could keep several explanations alive at once, like a Thanksgiving Day–style argument among AI agents. I wanted a tool where I could see what changed my mind and rewind to explore a different assumption.",
     synopsis:"Polylogue is a local Common Lisp framework that keeps a scratchpad you can inspect: what you currently believe, what you’re guessing, and what still doesn’t add up. It records changes as events so you can replay them or try a different branch. The plan is for local language models to suggest ideas as one of several voices, with Lisp keeping the record.",
     benchmarks:[["done","Define the Common Lisp architecture, event history, and branching model."],["next","Build out the first Lisp-driven flow for inspecting, replaying, and saving state."],["next","Add local language-model voices once the core flow is in place."]],
-    topics:["Beliefs and hypotheses","Branches","What an LLM can suggest","How to explain it","Everyday example"],
-    prompt:"Give me a case where it’s useful to keep two guesses alive, or tell me which part you’d like me to explain out loud.",
     handoff:[
       "Polylogue is a local Common Lisp framework for explicit, inspectable, branching cognitive state. The core objects include beliefs, hypotheses, contradictions, and open questions.",
       "Common Lisp functions are the canonical API. Slash commands call those same functions. Public changes create events, and apply-event is the designated path for mutating state. Events support replay, and a branch can explore a different assumption from a fork point.",
@@ -629,65 +597,51 @@ const projectDetails = {
     why:"Enough said.",
     synopsis:"Build an instrument that makes a Furby’s voice playable. The idea is to use vocal processing and performance controls to turn the toy’s uncanny sound into something you can play on purpose.",
     benchmarks:[["done","Define the playable voice-instrument concept."],["next","Prototype one voice and a simple way to play it."]],
-    topics:["Voice","Controls","Sounds","Toy design"]
   },
   "neopia":{
     why:"I started with a question: could you preserve real public records inside a virtual world? So I decided I would store the Epstein Files in a Neopets clone.",
     synopsis:"Explore a public-records archive as a small, nostalgic virtual world. A visitor should be able to find documents, tell what has been redacted, and carry a copy of the archive away.",
     benchmarks:[["done","Outline the portable archive, document retrieval, and redaction model."],["next","Assemble one portable archive and test whether a visitor can find a record."]],
-    topics:["Navigation","Public records","Archive design","Games","Visual style"]
   },
   "crt":{
     why:"I wanted to build a holographic playable arcade system built inside a functional table in my living room",
     synopsis:"Build a CRT arcade cabinet that uses an angled reflection to make a game element appear to float. The custom enclosure brings together the physical display and the optical effect.",
     benchmarks:[["done","Choose the CRT and reflection as the core design."],["next","Mock up a single floating effect and check the viewing angle."]],
-    topics:["Visual effect","Cabinet","Game idea","Controls"]
   },
   "corporate-worldbuilding":{
     why:"I saw memes about people using fast-food chatbots to get extra AI tokens. I decided to put corporate brands in a writers’ room for the Jar Jar script that critiques the very things those companies do.",
     synopsis:"Use the rules and language of corporate support as source material for fictional institutions. A mundane policy about freight, permits, or returns can turn into a political problem for someone in the story.",
     benchmarks:[["done","Collect prompts and develop the Free Lanes Accord idea."],["next","Decide which institutions and policies belong in particular stories."]],
-    topics:["Institution","Policy","Speeders","Trade rules","Scene idea"]
   },
   "can":{
     why:"I wanted to see whether the data my car already produces could help me make sense of intermittent faults. I’m curious what I can learn by watching how that data changes over time.",
     synopsis:"Make vehicle diagnostic data easier to read by comparing captured messages with a baseline and showing changes in clear language.",
     benchmarks:[["done","Capture sample data, establish a baseline, and store sessions and alerts."],["next","Compare sample alert wording with someone unfamiliar with the setup."]],
-    topics:["Alert wording","Dashboard","Useful context"]
   },
   "negative-space":{
     why:"I watched someone pull signals out of a Barney video to figure out how a Microsoft ActiMates doll from the 90s would have responded. It made me wonder whether I could hide a cue in a YouTube video that makes one of my future projects react.",
     synopsis:"Explore the idea of a video carrying cues an interactive toy or object could respond to, inspired by Microsoft’s ActiMates. The fun part is designing what happens when the toy reacts at just the right moment.",
     benchmarks:[["done","Identify ActiMates as a reference."],["next","Design a small cue-and-response demonstration."]],
-    topics:["Toy response","Cue","Video gag","Demo"]
   },
   "mushroom-enzyme":{
     why:"I learned about a fungus that can break down polyurethane and wanted to understand how it does that. Could we reproduce what the fungus does and get something useful out of the plastic it breaks down?",
     synopsis:"An early exploration of what fungal enzymes might contribute to processing PET drink bottles, and whether a community-scale effort could work in practice.",
     benchmarks:[["done","Choose PET bottles as the focus and identify barriers to a local program."],["next","Review what existing research has demonstrated and how that compares with what a community program would need."]],
-    topics:["Local recycling","PET bottles","Community participation","Research leads"],
-    prompt:"What would make a small local recycling program useful enough to stick around? Thoughts on trust, collection, or incentives are welcome."
   },
   "humidity-moisturizer":{
     why:"I kept thinking about how a lotion feels when you go from muggy outdoor air into dry air conditioning. I wondered if a moisturizer could take advantage of the humidity outside and help hold on to that moisture indoors.",
     synopsis:"A moisturizer concept designed to respond to changes in humidity. The goal is a comfortable feel in both environments, without visible swelling or stickiness.",
     benchmarks:[["done","Define the outdoor-to-indoor use case and what the product should feel like."],["next","Check whether an early prototype responds to humidity as intended."]],
-    topics:["Skin feel","Humidity","Air conditioning","What would make it useful"],
-    prompt:"Tell me when your current moisturizer feels too heavy, sticky, or ineffective. Everyday examples help shape what this should do."
   },
   "freaky-deaky-costume":{
     why:"I wanted a cyberpunk costume for Freaky Deaky that I could dance in, with vents that looked like part of the outfit and could actually help me cool down.",
     synopsis:"A cropped hoodie with a cybernetic arm sleeve and a fan-powered back panel. Visible vents turn the cooling system into part of the costume.",
     benchmarks:[["done","Pick the cropped hoodie and vented back panel concept."],["parked","Prototype the fan and vent layout."]],
-    topics:["Hoodie","Cybernetic arm","Fans and vents","Comfort on the dance floor"],
-    revivalPrompt:"Have an idea for the arm sleeve or a lightweight way to make the vents work? A sketch or a quick suggestion is plenty."
   },
   "the-troop":{
     why:"I found out you can watch recordings of primate livestreams online. I thought it would be perfect to turn what the animals actually do into a Game of Thrones-style drama.",
     synopsis:"An episodic show built from real chimpanzee footage. Each episode follows recognizable members of the troop and uses the pacing of a political drama to bring their social lives into focus. It’s in early planning, starting with a short pilot.",
     benchmarks:[["next","Choose footage for a short pilot and outline the first story."]],
-    topics:["Footage","Episode ideas","Chimpanzee behavior","Narration"],
-    prompt:"Suggest a moment you’d want to follow, or tell me how you’d narrate a scene while keeping clear what we actually saw."
   },
   "polylogue-watch-party":{
     why:"Can an LLM get \"scared\" watching a horror movie with you? I want to find out. It started with me trying to surprise an AI without telling it to act surprised. That got me thinking. If you can surprise an AI, you can probably scare one. So I figured I would make a horror movie a person and an AI could observe together, with each experiencing a different part of the same story.",
@@ -699,16 +653,9 @@ const projectDetails = {
       ["next","Watch live and comment together."],
       ["next","Turn the test scene into something that scares people too."]
     ],
-    topics:["Talk it through","What clicked","Where I got lost","What a demo could show"],
-    revivalPrompt:"Ask me to talk it through. Then tell me what clicked, where I lost you, or how you’d describe it to someone else."
   }
 };
 const benchmarkLabels = {done:"Done",doing:"In progress",next:"Next",parked:"Parked"};
-const actions = [
-  { id:"Project note", draft:q=>"" },
-  { id:"Try a quest", draft:q=>`I’d like to try this: ${q.task}` },
-  { id:"Step out", draft:q=>"I’m stepping out for now. Feel free to open it up to someone else." }
-];
 const byId = id => document.getElementById(id);
 const themePicker = byId("board-theme");
 themePicker.value = document.documentElement.dataset.theme || "classic";
@@ -731,7 +678,6 @@ const isLocked = quest => Object.hasOwn(lockedProjects,quest.id);
 const dialog = byId("details");
 const message = byId("message");
 const feedback = byId("feedback");
-const topic = byId("topic");
 const noteDrafts = new Map();
 let publishedProgress = {};
 let publishedPhases = {projects:{}, issues:{}};
@@ -747,7 +693,6 @@ const defaultLimit = 5;
 let category = "All";
 let expanded = false;
 let currentQuest;
-let activeAction;
 const visibleProgress = new Map();
 function chicagoDay() {
   const parts = Object.fromEntries(chicagoDate.formatToParts(new Date()).map(part=>[part.type,part.value]));
@@ -770,8 +715,7 @@ function questsInCategory(filter) {
 const graveyardRequest = {id:"graveyard",title:"Graveyard",buried:true};
 const titleOrder = new Intl.Collator("en");
 const sortProjects = {
-  title:(first,second)=>titleOrder.compare(first.title,second.title),
-  effort:(first,second)=>(first.minutes ?? Number.MAX_SAFE_INTEGER)-(second.minutes ?? Number.MAX_SAFE_INTEGER)
+  title:(first,second)=>titleOrder.compare(first.title,second.title)
 };
 
 function element(tag, className, content) {
@@ -838,7 +782,7 @@ function renderQuests() {
     if (locked) icon.append(element("span","padlock"));
     const context = element("div");
     const phase = phaseName(publishedPhases.projects,quest.id) || quest.phase;
-    const metadata = locked ? quest.category : [quest.category,phase,quest.minutes && `~${quest.minutes} min task`].filter(Boolean).join(" · ");
+    const metadata = locked ? quest.category : [quest.category,phase].filter(Boolean).join(" · ");
     context.append(element("h3","",quest.title),element("p","meta",metadata));
     if (quest.date) {
       const date = element("time","",displayDate.format(new Date(quest.date+"T00:00:00Z")));
@@ -893,9 +837,8 @@ function formTarget() {
 }
 function outgoingMessage(forForm = false) {
   const content = message.value.trim();
-  const subject = activeAction.id === "Project note" ? topic.value.trim() : "";
   const header = forForm ? "" : `Hey Jacob — ${currentQuest.title}\n`;
-  return header + (subject ? `Topic: ${subject}\n\n` : "") + content;
+  return header + content;
 }
 function updateFormLink() {
   const link = byId("form-link");
@@ -912,25 +855,11 @@ function updateFormLink() {
     link.setAttribute("aria-disabled",String(!hasMessage));
     if (hasMessage) {
       target.searchParams.set(responseForm.questEntry,currentQuest.title);
-      target.searchParams.set(responseForm.actionEntry,activeAction.id);
+      target.searchParams.set(responseForm.actionEntry,"Project note");
       target.searchParams.set(responseForm.messageEntry,outgoingMessage(true));
       link.href = target.href;
     }
   }
-}
-function chooseAction(action) {
-  activeAction = action;
-  const isNote = action.id === "Project note";
-  const draft = noteDrafts.get(currentQuest.id);
-  message.value = isNote ? draft?.message || "" : action.draft(currentQuest);
-  topic.value = isNote ? draft?.topic ?? (isBuried(currentQuest) ? "Revival idea" : "") : "";
-  byId("topic-field").hidden = !isNote;
-  const suggestion = byId("suggestion");
-  suggestion.hidden = action.id !== "Try a quest";
-  suggestion.textContent = currentQuest.result;
-  feedback.textContent = "";
-  for (const button of byId("actions").children) button.setAttribute("aria-pressed",String(button.textContent===action.id));
-  updateFormLink();
 }
 function renderBenchmarks(quest) {
   const rows = publishedProgress[quest.id] || projectDetails[quest.id].benchmarks;
@@ -1169,26 +1098,13 @@ function fillPublicDetails(quest) {
   handoff.open = false;
   byId("handoff-text").textContent = detail?.handoff || "";
   byId("handoff-feedback").textContent = "";
-  const buried = isBuried(quest);
-  byId("actions").hidden = Boolean(buried);
-  byId("actions").querySelector('[data-action="Try a quest"]').hidden = !quest.task;
-  byId("notes-title").textContent = buried ? "Revive?" : "Leave a note";
-  byId("note-prompt").textContent = buried ?
-    (isGeneralRevival ? "Name the shelved idea and tell me what would make you want to see it come back." :
-      detail.revivalPrompt || "Tell me what still interests you, what you’d change, or how you’d want to help bring it back.") :
-    detail.prompt || "Ideas, questions, and reactions about any part of this project are welcome.";
-  byId("topics").replaceChildren(...(detail?.topics || []).map(label=>{
-    const option = element("option");
-    option.value = label;
-    return option;
-  }));
+  byId("notes-title").textContent = isBuried(quest) ? "Revive?" : "Leave a note";
+  message.value = noteDrafts.get(quest.id) || "";
   if (!isGeneralRevival) renderBenchmarks(quest);
-  chooseAction(actions[0]);
+  updateFormLink();
 }
 function handleDraftInput() {
-  if (activeAction.id === "Project note") {
-    noteDrafts.set(currentQuest.id,{topic:topic.value,message:message.value});
-  }
+  noteDrafts.set(currentQuest.id,message.value);
   updateFormLink();
 }
 async function copyText(value, kind, status = feedback) {
@@ -1208,18 +1124,10 @@ for (const item of categories) {
   button.addEventListener("click",()=>{ category = item; expanded = false; renderFeatured(); renderQuests(); });
   byId("filters").append(button);
 }
-for (const action of actions) {
-  const button = element("button","button",action.id);
-  button.type = "button";
-  button.dataset.action = action.id;
-  button.addEventListener("click",()=>chooseAction(action));
-  byId("actions").append(button);
-}
 byId("revival-request").addEventListener("click",()=>openQuest(graveyardRequest));
 byId("sort").addEventListener("change",()=>{ expanded = false; renderQuests(); });
 byId("more").addEventListener("click",()=>{ expanded = !expanded; renderQuests(); });
 message.addEventListener("input",handleDraftInput);
-topic.addEventListener("input",handleDraftInput);
 byId("copy-locked").addEventListener("click",()=>{
   copyText(lockedProjects[currentQuest.id].message,"Message");
 });
@@ -1262,12 +1170,7 @@ for (const [reaction,icon,label] of voteOptions) {
   voteButtons.set(reaction,button);
   byId("vote-buttons").append(button);
 }
-byId("vote-note").addEventListener("click",()=>{
-  if (activeAction.id !== "Project note") chooseAction(actions[0]);
-  if (!topic.value || topic.value === "Revival idea") topic.value = "Needs clarification";
-  handleDraftInput();
-  message.focus();
-});
+byId("vote-note").addEventListener("click",()=>message.focus());
 byId("revive-project").addEventListener("click",()=>{
   byId("revive-question").textContent = `Move ${currentQuest.title} back to ${currentQuest.category} for everyone?`;
   byId("revive-confirmation").hidden = false;
