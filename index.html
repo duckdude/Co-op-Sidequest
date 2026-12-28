@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Small ways to help with Jacob’s creative and technical projects.">
 <title>Cooperative Side Quest</title>
+<script>
+(() => {
+  const requested = new URLSearchParams(location.search).get("theme");
+  let saved;
+  try { saved = localStorage.getItem("side-quest-theme"); } catch {}
+  const theme = ["classic","retro"].includes(requested) ? requested : saved;
+  if (theme === "retro") document.documentElement.dataset.theme = theme;
+})();
+</script>
 <style>
 @font-face {
   font-family: "Caprasimo";
@@ -161,17 +170,111 @@ textarea { display: block; min-height: 81px; resize: vertical; }
 .revival-button { gap: 5px; }
 .revival-card { display: block; flex: none; width: 32px; height: 36px; }
 @media (prefers-reduced-motion: reduce) { .revival-card { display: none; } }
+
+.top-controls, .theme-picker { display: flex; align-items: center; gap: 8px; }
+.top-controls { flex-wrap: wrap; column-gap: 14px; }
+.theme-picker { color: var(--muted); font-size: .88rem; }
+.theme-picker select { min-height: 36px; padding: 2px 5px; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px; }
+.retro-wordmark { display: none; }
+
+/* The Retro Web palette and chrome are scoped to the optional theme. */
+:root[data-theme="retro"] {
+  --paper: #f9f9ff;
+  --ink: #171b39;
+  --green: #263b96;
+  --muted: #464e72;
+  --rule: #9ba7d0;
+  --field: #ebedfb;
+  --wash: #e1e8ff;
+  --urgent: #9b245a;
+  --chrome: linear-gradient(#f8faff 0%, #e0e8ff 49%, #c5d1f8 51%, #e2e8fc 100%);
+  --bar: linear-gradient(180deg, #374db2, #223278);
+}
+[data-theme="retro"] body {
+  font: 400 16px/1.5 Verdana, Arial, sans-serif;
+  font-variant-caps: normal;
+  background: radial-gradient(circle, #91a6ff 1px, transparent 1.4px) 0 0 / 38px 38px,
+    radial-gradient(circle, #c792e3 1px, transparent 1.4px) 15px 13px / 53px 53px, #141b43;
+}
+[data-theme="retro"] .top { background: var(--bar); border-bottom: 2px solid #91a5f0; }
+[data-theme="retro"] .top a, [data-theme="retro"] .theme-picker { color: #fff; }
+[data-theme="retro"] .top :focus-visible { outline-color: #f9dbff; }
+[data-theme="retro"] .theme-picker select { color: var(--ink); background: var(--chrome); border-radius: 1px; }
+[data-theme="retro"] .brand { font-weight: 700; }
+[data-theme="retro"] .mark { color: #ffd0f2; }
+[data-theme="retro"] .hero .wrap {
+  margin-block: 18px 12px;
+  padding: clamp(16px, 4vw, 32px);
+  border: 2px solid #a8aef2;
+  box-shadow: 0 0 0 2px #2d3376, inset 0 0 0 2px #f9f6ff;
+  background: radial-gradient(circle at 94% 20%, #ffe3f7, transparent 40%), linear-gradient(135deg, #f7f9ff, #dfe6ff 63%, #ebe0fa);
+}
+[data-theme="retro"] .hero-wordmark { display: none; }
+[data-theme="retro"] .retro-wordmark { display: inline; }
+[data-theme="retro"] .hero h1 {
+  margin-block: 6px 12px;
+  color: #1c2b80;
+  font: 900 clamp(1.9rem, 6vw, 4rem)/1.04 "Trebuchet MS", Verdana, sans-serif;
+  letter-spacing: -.05em;
+  text-shadow: 1px 1px #fff, 2px 2px #aab8f4;
+}
+[data-theme="retro"] .eyebrow { font: 700 .82rem/1.35 Verdana, sans-serif; color: #422b74; }
+[data-theme="retro"] .tagline-correction { color: #9b245a; }
+[data-theme="retro"] .feature, [data-theme="retro"] .dashboard-body, [data-theme="retro"] .facets,
+[data-theme="retro"] .graveyard { background: var(--paper); border: 1px solid var(--rule); box-shadow: 2px 3px #0b1031; }
+[data-theme="retro"] .feature { border-left-width: 5px; border-left-color: #5e6bcb; margin-bottom: 12px; }
+[data-theme="retro"] .feature.urgent { border-left-color: var(--urgent); }
+[data-theme="retro"] .dashboard { gap: 12px; }
+[data-theme="retro"] .facets { padding: 0; }
+[data-theme="retro"] .filter-heading, [data-theme="retro"] .list-heading {
+  margin: 0; padding: 8px 10px; background: var(--bar); color: #fff;
+}
+[data-theme="retro"] .list-heading h2, [data-theme="retro"] .list-heading .count,
+[data-theme="retro"] .sort-control { color: #fff; }
+[data-theme="retro"] .sort-control select { color: var(--ink); background: var(--chrome); }
+[data-theme="retro"] .list-heading :focus-visible { outline-color: #f9dbff; }
+[data-theme="retro"] .filters { padding: 5px; }
+[data-theme="retro"] .filter { border-radius: 1px; color: var(--green); }
+[data-theme="retro"] .filter[aria-pressed="true"] { border-color: #a0a9da; background: var(--chrome); font-weight: 700; }
+[data-theme="retro"] .quest { padding-inline: 10px; border-bottom-style: dotted; }
+[data-theme="retro"] .quest:nth-child(even) { background: #f0f2ff; }
+[data-theme="retro"] .quest h3, [data-theme="retro"] .graveyard-list h3 { font-weight: 700; }
+[data-theme="retro"] .more { margin: 8px 10px 10px; }
+[data-theme="retro"] .button, [data-theme="retro"] .close, [data-theme="retro"] select { border-radius: 1px; }
+[data-theme="retro"] .button, [data-theme="retro"] .close { background: var(--chrome); }
+[data-theme="retro"] .button:hover { background: #eee5fc; }
+[data-theme="retro"] .button.primary, [data-theme="retro"] .feature .button { background: var(--bar); color: #fff; }
+[data-theme="retro"] .button.primary:hover, [data-theme="retro"] .feature .button:hover { background: #542b88; }
+[data-theme="retro"] .button[aria-pressed="true"] { background: #e6d9fa; }
+[data-theme="retro"] progress { height: 7px; border: 1px solid #a6b0dc; background: #dce3ff; }
+[data-theme="retro"] progress::-webkit-progress-bar { background: #dce3ff; }
+[data-theme="retro"] progress::-webkit-progress-value { background: #5268c7; }
+[data-theme="retro"] progress::-moz-progress-bar { background: #5268c7; }
+[data-theme="retro"] .graveyard-header { padding-inline: 10px; background: linear-gradient(#f4eaff, #e6dcf8); }
+[data-theme="retro"] .graveyard-list li { padding-right: 10px; border-top-style: dotted; }
+[data-theme="retro"] dialog { border-left: 2px solid #8f9cda; }
+[data-theme="retro"] dialog::backdrop { background: #141b438c; }
+[data-theme="retro"] .dialog-top { padding: 9px; background: var(--chrome); }
+[data-theme="retro"] .detail-section { border-bottom-style: dotted; }
+[data-theme="retro"] footer { color: #e5e8ff; border-color: #5363a8; }
+@media (max-width: 410px) {
+  [data-theme="retro"] .quest .button { padding-inline: 6px; font-size: .82rem; }
+  [data-theme="retro"] .graveyard-list li { padding-left: 10px; }
+}
 </style>
 </head>
 <body>
 <a class="skip" href="#board">Skip to quests</a>
 <header class="top" id="top"><div class="wrap">
 <a class="brand" href="#top"><span class="mark" aria-hidden="true">✦</span> Cooperative Side Quest</a>
+<div class="top-controls">
 <a class="board-link" href="#board">Quest board ↓</a>
+<label class="theme-picker" hidden>Theme <select id="board-theme"><option value="classic">Shrek</option><option value="retro">Retro Web</option></select></label>
+</div>
 </div></header>
 <section class="hero"><div class="wrap">
 <p class="eyebrow">Jacob’s project board</p>
-<h1><img class="hero-wordmark" src="./assets/side-quest-wordmark.png" width="2170" height="157" alt="Cooperative Side Quest"></h1>
+<h1><img class="hero-wordmark" src="./assets/side-quest-wordmark.png" width="2170" height="157" alt="Cooperative Side Quest"><span class="retro-wordmark">Cooperative Side Quest</span></h1>
 <p class="hero-tagline"><span class="tagline-name"><span class="tagline-correction">Jake</span><s aria-hidden="true">Michael's</s></span> Secret stuff</p>
 </div></section>
 <main class="wrap" id="board">
@@ -444,6 +547,21 @@ const actions = [
   { id:"Step out", draft:q=>"I’m stepping out for now. Feel free to open it up to someone else." }
 ];
 const byId = id => document.getElementById(id);
+const themePicker = byId("board-theme");
+themePicker.value = document.documentElement.dataset.theme || "classic";
+themePicker.addEventListener("change",()=>{
+  const theme = themePicker.value;
+  if (theme === "retro") document.documentElement.dataset.theme = theme;
+  else delete document.documentElement.dataset.theme;
+  try { localStorage.setItem("side-quest-theme",theme); } catch {}
+  const url = new URL(location.href);
+  if (url.searchParams.has("theme")) {
+    url.searchParams.delete("theme");
+    history.replaceState(history.state,"",url.href);
+  }
+});
+themePicker.parentElement.hidden = false;
+
 const lockedProjects = JSON.parse(byId("locked-projects").textContent);
 const questDeadlines = JSON.parse(byId("quest-deadlines").textContent);
 const isLocked = quest => Object.hasOwn(lockedProjects,quest.id);
