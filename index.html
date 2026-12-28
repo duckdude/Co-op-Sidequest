@@ -10,8 +10,8 @@
   const requested = new URLSearchParams(location.search).get("theme");
   let saved;
   try { saved = localStorage.getItem("side-quest-theme"); } catch {}
-  const theme = ["classic","retro"].includes(requested) ? requested : saved;
-  if (theme === "retro") document.documentElement.dataset.theme = theme;
+  const theme = ["classic","retro","journal"].includes(requested) ? requested : saved;
+  if (theme === "retro" || theme === "journal") document.documentElement.dataset.theme = theme;
 })();
 </script>
 <style>
@@ -296,6 +296,134 @@ textarea { display: block; min-height: 81px; resize: vertical; }
   [data-theme="retro"] .quest .button { padding-inline: 6px; font-size: .82rem; }
   [data-theme="retro"] .graveyard-list li { padding-left: 9px; }
 }
+
+/* Quest Journal pairs bound-leather panels with warm paper quest lists. */
+:root[data-theme="journal"] {
+  --paper: #ead8ad;
+  --ink: #efe2c4;
+  --green: #ebcc8e;
+  --muted: #cfbc98;
+  --rule: #77603f;
+  --field: #342820;
+  --wash: #493522;
+  --urgent: #8b2c23;
+  --leather: #241c17;
+  --paper-ink: #38271b;
+  --paper-muted: #5f4a34;
+  --brass: #aa8451;
+  --parchment: radial-gradient(ellipse at 38% 22%, #f6e9c8, #e4c998 95%);
+  --binding: inset 0 0 0 3px #281d16, inset 0 0 0 4px #735836, 0 3px 10px #0b0705aa;
+}
+[data-theme="journal"] body {
+  font: 400 17px/1.48 "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-variant-caps: normal;
+  background: radial-gradient(ellipse at top, #3e2c20, #1d1511 58%, #120e0b), #1d1511;
+  color: var(--ink);
+}
+[data-theme="journal"] .top { background: #201711; border-bottom: 1px solid var(--brass); }
+[data-theme="journal"] .brand { font-variant: small-caps; letter-spacing: .045em; }
+[data-theme="journal"] .theme-picker select,
+[data-theme="journal"] .sort-control select {
+  background: var(--leather); color: var(--ink); border: 1px solid var(--brass); border-radius: 0;
+}
+[data-theme="journal"] .hero .wrap {
+  margin-block: 19px 14px;
+  padding: clamp(21px, 4vw, 38px) clamp(20px, 5vw, 47px);
+  border: 1px solid var(--brass);
+  background: radial-gradient(ellipse at top, #483322, #271b14 75%);
+  box-shadow: var(--binding);
+  text-align: center;
+}
+[data-theme="journal"] .hero-wordmark { display: none; }
+[data-theme="journal"] .retro-wordmark { display: inline; }
+[data-theme="journal"] .eyebrow { color: var(--green); font-variant: small-caps; letter-spacing: .14em; }
+[data-theme="journal"] .hero h1 {
+  font: 700 clamp(1.9rem, 6.4vw, 4rem)/1.04 Georgia, serif;
+  font-variant-caps: small-caps;
+  letter-spacing: -.025em;
+  color: #f6dfab;
+  text-shadow: 1px 2px #17100b;
+  margin-block: 7px 13px;
+}
+[data-theme="journal"] .hero h1::after {
+  content: ""; display: block; width: min(280px, 66%); margin: 13px auto 0;
+  border-top: 3px double var(--brass);
+}
+[data-theme="journal"] .tagline-correction { color: #ebc181; }
+[data-theme="journal"] .feature {
+  position: relative;
+  background: var(--parchment);
+  color: var(--paper-ink);
+  border: 1px solid #b28b56;
+  box-shadow: inset 0 0 0 3px #91704744, 0 3px 10px #0b070570;
+  padding: 12px 16px;
+  margin-bottom: 15px;
+}
+[data-theme="journal"] .feature.urgent { border-left: 5px solid var(--urgent); }
+[data-theme="journal"] .feature .label, [data-theme="journal"] .feature .deadline { color: var(--paper-muted); }
+[data-theme="journal"] .feature.urgent .label, [data-theme="journal"] .feature.urgent .deadline { color: var(--urgent); }
+[data-theme="journal"] .feature h2, [data-theme="journal"] .quest h3 { font-weight: 700; }
+[data-theme="journal"] .dashboard { gap: 13px; }
+[data-theme="journal"] .dashboard-body,
+[data-theme="journal"] .facets,
+[data-theme="journal"] .graveyard {
+  box-shadow: var(--binding);
+  border: 1px solid var(--brass);
+  background: var(--leather);
+  padding: 6px;
+}
+[data-theme="journal"] .filter-heading, [data-theme="journal"] .list-heading {
+  padding: 7px 9px; margin: 0; border-bottom: 1px solid var(--rule);
+}
+[data-theme="journal"] .filter-heading,
+[data-theme="journal"] .list-heading h2,
+[data-theme="journal"] .graveyard-title h2,
+[data-theme="journal"] .dialog-top h2,
+[data-theme="journal"] .detail-section h3,
+[data-theme="journal"] .notes-title { font-weight: 700; font-variant: small-caps; letter-spacing: .045em; color: var(--green); }
+[data-theme="journal"] .filters { padding: 4px 3px; }
+[data-theme="journal"] .filter { border-radius: 0; }
+[data-theme="journal"] .filter:hover,
+[data-theme="journal"] .filter[aria-pressed="true"] { border-color: var(--brass); background: var(--wash); color: var(--green); }
+[data-theme="journal"] #quests, [data-theme="journal"] .graveyard-list { background: var(--parchment); color: var(--paper-ink); }
+[data-theme="journal"] .quest { padding-inline: 10px; border-bottom-color: #9f7f54; }
+[data-theme="journal"] .quest .meta, [data-theme="journal"] .progress-mini { color: var(--paper-muted); }
+[data-theme="journal"] .quest :focus-visible,
+[data-theme="journal"] .feature :focus-visible,
+[data-theme="journal"] .graveyard-list :focus-visible { outline-color: #62401f; }
+[data-theme="journal"] .button, [data-theme="journal"] .close {
+  border: 1px solid var(--brass); border-radius: 0;
+  background: linear-gradient(#4a3426, #2a1e18); color: var(--ink);
+}
+[data-theme="journal"] .button.primary, [data-theme="journal"] .feature .button { background: #3a2a20; color: #f7dfac; }
+[data-theme="journal"] .button:hover, [data-theme="journal"] .button.primary:hover, [data-theme="journal"] .feature .button:hover,
+[data-theme="journal"] .button[aria-pressed="true"] { background: #5a412c; color: #fff3cf; }
+[data-theme="journal"] progress { height: 7px; border: 1px solid #9a784e; background: #dec49b; }
+[data-theme="journal"] progress::-webkit-progress-bar { background: #dec49b; }
+[data-theme="journal"] progress::-webkit-progress-value { background: #75502c; }
+[data-theme="journal"] progress::-moz-progress-bar { background: #75502c; }
+[data-theme="journal"] .more { margin: 7px 4px 2px; }
+[data-theme="journal"] .graveyard-header { padding: 7px 7px 9px; }
+[data-theme="journal"] .graveyard-list li { padding-right: 8px; border-top-color: #ad905c; }
+[data-theme="journal"] .tombstone { background: var(--field); }
+[data-theme="journal"] .locked-status { color: #54371c; }
+[data-theme="journal"] dialog {
+  border-left: 1px solid var(--brass);
+  background: radial-gradient(ellipse at top, #35271e, var(--leather) 60%);
+  box-shadow: var(--binding);
+}
+[data-theme="journal"] dialog::backdrop { background: #0f0b08b8; }
+[data-theme="journal"] input, [data-theme="journal"] textarea {
+  background: #1b1511; border: 1px solid var(--rule); border-radius: 0; color: var(--ink);
+}
+[data-theme="journal"] input::placeholder, [data-theme="journal"] textarea::placeholder { color: var(--muted); }
+[data-theme="journal"] .benchmark-status[data-state="doing"], [data-theme="journal"] .dialog-meta { color: #dfc79e; }
+[data-theme="journal"] .locked-panel { background: #2b211a; }
+[data-theme="journal"] .skip { background: var(--leather); }
+@media (max-width: 410px) {
+  [data-theme="journal"] .quest .button { padding-inline: 6px; font-size: .83rem; }
+  [data-theme="journal"] .graveyard-list li { padding-left: 8px; }
+}
 </style>
 </head>
 <body>
@@ -304,7 +432,7 @@ textarea { display: block; min-height: 81px; resize: vertical; }
 <a class="brand" href="#top"><span class="mark" aria-hidden="true">✦</span> Cooperative Side Quest</a>
 <div class="top-controls">
 <a class="board-link" href="#board">Quest board ↓</a>
-<label class="theme-picker" hidden>Theme <select id="board-theme"><option value="classic">Shrek</option><option value="retro">Retro Desktop</option></select></label>
+<label class="theme-picker" hidden>Theme <select id="board-theme"><option value="classic">Shrek</option><option value="retro">Retro Desktop</option><option value="journal">Quest Journal</option></select></label>
 </div>
 </div></header>
 <section class="hero"><div class="wrap">
@@ -586,7 +714,7 @@ const themePicker = byId("board-theme");
 themePicker.value = document.documentElement.dataset.theme || "classic";
 themePicker.addEventListener("change",()=>{
   const theme = themePicker.value;
-  if (theme === "retro") document.documentElement.dataset.theme = theme;
+  if (theme === "retro" || theme === "journal") document.documentElement.dataset.theme = theme;
   else delete document.documentElement.dataset.theme;
   try { localStorage.setItem("side-quest-theme",theme); } catch {}
   const url = new URL(location.href);
