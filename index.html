@@ -104,7 +104,8 @@ footer { border-top: 1px solid var(--rule); padding: 10px 0 17px; color: var(--m
 .graveyard-list { list-style: none; margin: 0; padding: 0; }
 .graveyard-list li { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--rule); padding: 6px 0 6px 35px; gap: 7px; }
 .graveyard-list h3 { font-size: 1rem; font-weight: 400; }
-.expired-badge { display: inline-block; margin-inline-start: .55em; color: var(--urgent); font-size: .8em; }
+.graveyard-badge { display: inline-block; margin-inline-start: .55em; font-size: .8em; }
+.graveyard-badge.expired { color: var(--urgent); }
 dialog { position: fixed; inset: 0 0 0 auto; width: min(595px, 100%); height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 22px; border: 0; border-left: 1px solid var(--rule); background: var(--paper); color: var(--ink); overflow: auto; overscroll-behavior: contain; }
 dialog::backdrop { background: #2526176b; }
 .dialog-top { display: flex; justify-content: space-between; gap: 9px; border-bottom: 1px solid var(--rule); padding-bottom: 9px; margin-bottom: 12px; }
@@ -532,7 +533,7 @@ textarea { display: block; min-height: 81px; resize: vertical; }
 const responseForm = { url: "", questEntry: "", actionEntry: "", messageEntry: "" };
 const featuredId = "jar-jar";
 const quests = [
-  { id:"jar-jar", icon:"🔥", category:"Writing", title:"Jar Jar script", description:"Veep meets The West Wing in the Galactic Senate. A rookie aide goes to work for Jar Jar Binks. Everyone thinks his boss is an idiot, and he’s starting to wonder if they’re wrong.",
+  { id:"jar-jar", completed:true, icon:"🔥", category:"Writing", title:"Jar Jar script", description:"Veep meets The West Wing in the Galactic Senate. A rookie aide goes to work for Jar Jar Binks. Everyone thinks his boss is an idiot, and he’s starting to wonder if they’re wrong.",
     date:"2027-01-07", dateLabel:"Print-ready target", milestone:"Ahead of FAN EXPO New Orleans" },
   { id:"exit-notes", icon:"🗝️", category:"Games", title:"Liminal Language: Exit Notes", description:"A horror game where reading the room is how you get out." },
   { id:"quarterly-tilt", icon:"🪩", category:"Games", title:"Quarterly Tilt", phase:"Design Phase" },
@@ -560,7 +561,7 @@ const projectDetails = {
       ["done","Settle Tavin as the lead and define his rivalry with Vessa."],
       ["done","Choose the Episode 1 opening and closing beats."],
       ["doing","Outline the season and work the Free Lanes Accord into the political story."],
-      ["next","Draft and polish a copy to bring to FAN EXPO."]
+      ["done","Draft and polish a copy to bring to FAN EXPO."]
     ],
   },
   "exit-notes":{
@@ -705,9 +706,9 @@ function deadlineCompleted(quest) {
 let revivedProjects = new Set();
 function isExpired(quest) {
   const deadline = questDeadlines[quest.id];
-  return Boolean(!revivedProjects.has(quest.id) && deadline && chicagoDay() >= deadline.expiresOn && !deadlineCompleted(quest));
+  return Boolean(!quest.completed && !revivedProjects.has(quest.id) && deadline && chicagoDay() >= deadline.expiresOn && !deadlineCompleted(quest));
 }
-const isBuried = quest => (quest.buried && !revivedProjects.has(quest.id)) || isExpired(quest);
+const isBuried = quest => quest.completed || (quest.buried && !revivedProjects.has(quest.id)) || isExpired(quest);
 function questsInCategory(filter) {
   return quests.filter(quest=>!isBuried(quest) &&
     (filter === "All" ? quest.id !== featuredId : quest.category === filter));
@@ -725,7 +726,7 @@ function element(tag, className, content) {
   return node;
 }
 function questButton(quest) {
-  const canRevive = isBuried(quest) && !isLocked(quest);
+  const canRevive = !quest.completed && isBuried(quest) && !isLocked(quest);
   const label = canRevive ? "Revive?" : "View project";
   const button = element("button","button",canRevive ? label : label+" →");
   button.type = "button";
@@ -823,7 +824,8 @@ function renderGraveyard() {
   list.replaceChildren(...buriedQuests.map(quest=>{
     const row = element("li");
     const title = element("h3","",quest.title);
-    if (isExpired(quest)) title.append(element("span","expired-badge","Expired"));
+    if (quest.completed) title.append(element("span","graveyard-badge","Complete"));
+    else if (isExpired(quest)) title.append(element("span","graveyard-badge expired","Expired"));
     row.append(title,questButton(quest));
     return row;
   }));
@@ -906,7 +908,7 @@ async function loadProgress() {
 }
 function renderQuestMetadata(quest) {
   const status = isExpired(quest) ? "Graveyard · Expired" : isBuried(quest) ? "Graveyard" : quest.category;
-  const phase = phaseName(publishedPhases.projects,quest.id) || quest.phase;
+  const phase = quest.completed ? "Complete" : phaseName(publishedPhases.projects,quest.id) || quest.phase;
   byId("dialog-meta").textContent = [status,phase].filter(Boolean).join(" · ");
 }
 const voteEndpoint = "https://script.google.com/macros/s/AKfycbzycjeOBJ7bjjtBmSsNmJ_b-TnTzdx_-jTGhRpOQAoVyrlEshcmLzsNSArHanolzr6cww/exec";
@@ -995,7 +997,7 @@ let revivalPending = false;
 
 function renderRevivalControls() {
   const quest = currentQuest;
-  const available = quest && quest !== graveyardRequest && !isLocked(quest) && isBuried(quest);
+  const available = quest && quest !== graveyardRequest && !quest.completed && !isLocked(quest) && isBuried(quest);
   byId("revival-controls").hidden = !available;
   byId("revive-project").disabled = !voteState?.canRevive || revivalPending;
   byId("revive-confirm").disabled = !voteState?.canRevive || revivalPending;
@@ -1035,7 +1037,7 @@ async function loadRevivalSnapshot() {
 }
 
 async function confirmProjectRevival() {
-  if (!voteState?.canRevive || revivalPending || !isBuried(currentQuest)) return;
+  if (!voteState?.canRevive || revivalPending || currentQuest.completed || !isBuried(currentQuest)) return;
   const quest = currentQuest;
   revivalPending = true;
   ++revivalReadVersion;
@@ -1098,7 +1100,7 @@ function fillPublicDetails(quest) {
   handoff.open = false;
   byId("handoff-text").textContent = detail?.handoff || "";
   byId("handoff-feedback").textContent = "";
-  byId("notes-title").textContent = isBuried(quest) ? "Revive?" : "Leave a note";
+  byId("notes-title").textContent = !quest.completed && isBuried(quest) ? "Revive?" : "Leave a note";
   message.value = noteDrafts.get(quest.id) || "";
   if (!isGeneralRevival) renderBenchmarks(quest);
   updateFormLink();
