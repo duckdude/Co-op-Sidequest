@@ -531,7 +531,7 @@ textarea { display: block; min-height: 81px; resize: vertical; }
 "use strict";
 // Leave the form URL blank to use the text-message flow. Setup is in the packaged README.
 const responseForm = { url: "", questEntry: "", actionEntry: "", messageEntry: "" };
-const featuredId = "jar-jar";
+const featuredId = "can";
 const quests = [
   { id:"jar-jar", completed:true, icon:"🔥", category:"Writing", title:"Jar Jar script", description:"Veep meets The West Wing in the Galactic Senate. A rookie aide goes to work for Jar Jar Binks. Everyone thinks his boss is an idiot, and he’s starting to wonder if they’re wrong.",
     date:"2027-01-07", dateLabel:"Print-ready target", milestone:"Ahead of FAN EXPO New Orleans" },
@@ -744,7 +744,7 @@ function renderFeatured() {
   const today = Object.fromEntries(chicagoDate.formatToParts(new Date()).map(part=>[part.type,part.value]));
   const days = when ? Math.round((when - Date.UTC(today.year,today.month-1,today.day))/86400000) : null;
   panel.classList.toggle("urgent",days !== null && days >= 0 && days <= 14);
-  const dateStatus = deadlineCompleted(quest) ? "Completed" : days === null ? "Featured quest" : days < 0 ? "Target date passed" : days === 0 ? "🔥 Target today" : days <= 14 ? "🔥 Coming up" : "Featured quest";
+  const dateStatus = deadlineCompleted(quest) ? "Completed" : days === null ? "In progress" : days < 0 ? "Target date passed" : days === 0 ? "🔥 Target today" : days <= 14 ? "🔥 Coming up" : "Featured quest";
   const phase = phaseName(publishedPhases.projects,quest.id) || quest.phase;
   info.append(element("p","label",[dateStatus,phase].filter(Boolean).join(" · ")),element("h2","",quest.title),element("p","",quest.description));
   if (when) {
