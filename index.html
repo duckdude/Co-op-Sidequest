@@ -537,6 +537,7 @@ const quests = [
     date:"2027-01-07", dateLabel:"Print-ready target", milestone:"Ahead of FAN EXPO New Orleans" },
   { id:"exit-notes", icon:"🗝️", category:"Games", title:"Liminal Language: Exit Notes", description:"A horror game where reading the room is how you get out." },
   { id:"quarterly-tilt", icon:"🪩", category:"Games", title:"Quarterly Tilt", phase:"Design Phase" },
+  { id:"postmortem", icon:"💾", category:"Games", title:"POSTMORTEM", phase:"Build Phase" },
   { id:"convergence", icon:"⚡", category:"Games", title:"Project Convergence", buried:true },
   { id:"furby", icon:"🎛️", category:"Lagniappe", title:"Instrumental Vocoder Furby", description:"Turn a Furby into a playable voice instrument." },
   { id:"polylogue", icon:"⌘", category:"Builds", title:"Polylogue" },
@@ -572,6 +573,11 @@ const projectDetails = {
       ["next","Design one room around a complete clue-to-escape sequence."],
       ["next","Build a playable version of that room and watch someone try it."]
     ],
+  },
+  "postmortem":{
+    why:"I wanted to see if PostgreSQL could run a shooter.",
+    synopsis:"A retro shooter that runs on PostgreSQL. Python takes your keystrokes and draws what the database sends back. The database has to do all the game stuff.",
+    benchmarks:[["done","Get movement and wall collisions working on a small top-down map."],["next","Get one room rendering from the player’s point of view."]],
   },
   "quarterly-tilt":{
     why:"I missed playing Space Cadet pinball, and I thought it’d be funny if getting a high score got you hired by the company that made it.",
