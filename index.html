@@ -552,6 +552,9 @@ const quests = [
   { id:"humidity-moisturizer", icon:"💧", category:"Chemistry", title:"Humidity-Adaptive Moisturizer" },
   { id:"the-troop", icon:"🎥", category:"Video", title:"The Troop", phase:"Design Phase" },
   { id:"polylogue-watch-party", category:"Video", title:"Gothic Horror: Watch Party chat", buried:true },
+  { id:"clipminer", icon:"✂️", category:"Tools", title:"Clipminer", phase:"QA/Testing" },
+  { id:"smart-glasses", category:"Builds", title:"Smart Glasses", buried:true },
+  { id:"denied-claim", category:"Research", title:"Denied Claim Transparency", buried:true },
   { id:"freaky-deaky-costume", category:"Builds", title:"Freaky Deaky Costume", buried:true }
 ];
 const projectDetails = {
@@ -577,7 +580,7 @@ const projectDetails = {
   "postmortem":{
     why:"I wanted to see if PostgreSQL could run a shooter.",
     synopsis:"A retro shooter that runs on PostgreSQL. Python takes your keystrokes and draws what the database sends back. The database has to do all the game stuff.",
-    benchmarks:[["done","Get movement and wall collisions working on a small top-down map."],["next","Get one room rendering from the player’s point of view."]],
+    benchmarks:[["done","Get movement and wall collisions working on a small top-down map."],["done","Build Milestone 1A and pass 30 SQL checks in a sandbox."],["next","Run Milestone 1A locally, then get one room rendering in first person."]],
   },
   "quarterly-tilt":{
     why:"I missed playing Space Cadet pinball, and I thought it’d be funny if getting a high score got you hired by the company that made it.",
@@ -639,6 +642,18 @@ const projectDetails = {
     why:"I kept thinking about how a lotion feels when you go from muggy outdoor air into dry air conditioning. I wondered if a moisturizer could take advantage of the humidity outside and help hold on to that moisture indoors.",
     synopsis:"A moisturizer concept designed to respond to changes in humidity. The goal is a comfortable feel in both environments, without visible swelling or stickiness.",
     benchmarks:[["done","Define the outdoor-to-indoor use case and what the product should feel like."],["next","Check whether an early prototype responds to humidity as intended."]],
+  },
+  "clipminer":{
+    synopsis:"A tool built for Emma’s MySpace to pull clips from ASMR videos. There’s a packaged build to try, and it might come in handy for The Troop.",
+    benchmarks:[["done","Package the first Clipminer build."],["next","Run one source video through Clipminer and see what transfers to The Troop."]],
+  },
+  "smart-glasses":{
+    synopsis:"A clip-on electronics housing and custom microphone board for smart glasses. The design files exist and still need a fit check.",
+    benchmarks:[["done","Draft the housing and microphone board."],["parked","Check the part dimensions and review the board before fabrication."]],
+  },
+  "denied-claim":{
+    synopsis:"A site for comparing public data on insurance claim denials. It shows what the data can tell you about insurers and where it falls short for an individual claim.",
+    benchmarks:[["done","Build the site prototype and test the scoring logic."],["parked","Run the full site with real insurance data."]],
   },
   "freaky-deaky-costume":{
     why:"I wanted a cyberpunk costume for Freaky Deaky that I could dance in, with vents that looked like part of the outfit and could actually help me cool down.",
